@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { exp, setPhase, usePhase } from '../lib/experience'
+import CanonLogo from './CanonLogo'
 
 // ---------------------------------------------------------------------------
 // Reference-inspired 2D preloader chrome (The Watch FS 60P × Apple AirPods Pro
@@ -169,13 +170,7 @@ export default function Preloader() {
 
         {/* Top-left brand lockup */}
         <div className="pre-tl">
-          <span className="pre-mark" aria-hidden>
-            <span className="pre-mark-dot" />
-          </span>
-          <div className="pre-brand">
-            <strong>Canon PIXMA Zone</strong>
-            <small>Authorised Retail · Jaipur</small>
-          </div>
+          <CanonLogo variant="preloader" />
         </div>
 
         {/* Top-right edition / CMYK calibration indicator */}

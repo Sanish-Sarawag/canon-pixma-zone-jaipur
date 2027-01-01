@@ -11,6 +11,8 @@ export const MRP_CHECKED_NOTE = '29 December 2026'
 
 export const SITE = {
   name: 'Canon PIXMA Zone Jaipur',
+  // Official Canon logo extracted from the user-provided image
+  logoUrl: '/images/canon-logo.png',
   // PENDING CLIENT: “Rajasthan’s Best” needs a supporting fact (award / rating /
   // sales rank). Flip taglineConfirmed to true ONLY when the client confirms
   // it in writing; until then every surface shows the safe taglineFallback.

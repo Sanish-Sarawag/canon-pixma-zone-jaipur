@@ -9,6 +9,7 @@ import { setHeroScroll, usePhase } from '../lib/experience'
 import { useTheme } from '../lib/theme'
 import HeroModel from '../components/HeroModel'
 import MobileHero3D from '../components/MobileHero3D'
+import { CanonWordmark } from '../components/CanonLogo'
 import CategoryStage from '../components/CategoryStage'
 import SpinStage from '../components/SpinStage'
 import InkBottles3D, { INK_BOTTLES } from '../components/InkBottles3D'
@@ -222,7 +223,10 @@ export default function Home() {
         <div className="container hero-in">
           <div className="hero-copy">
             <div className="eyebrow hero-eyebrow">
-              <span className="hero-eyebrow-dot" aria-hidden />
+              <span className="hero-canon-badge" aria-hidden="true">
+                <CanonWordmark size="xs" />
+              </span>
+              <span className="hero-eyebrow-sep" aria-hidden="true" />
               <span>{activeTagline()}</span>
             </div>
             <h1>

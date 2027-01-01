@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { SITE, activeTagline, MRP_CHECKED_NOTE } from '../lib/site'
 import { inr, waUrl } from '../lib/format'
 import { track } from '../lib/track'
+import CanonLogo from './CanonLogo'
 
 export default function Footer() {
   return (
@@ -9,7 +10,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div className="fbrand">Canon PIXMA Zone Jaipur</div>
+            <CanonLogo variant="footer" />
             <p style={{ maxWidth: 300, marginBottom: 14 }}>{activeTagline()}</p>
             <p style={{ marginBottom: 14 }}>{SITE.address}</p>
             <a

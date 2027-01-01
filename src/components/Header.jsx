@@ -5,6 +5,7 @@ import { waUrl } from '../lib/format'
 import { track } from '../lib/track'
 import { useTheme } from '../lib/theme'
 import { WaIcon } from './Icons'
+import CanonLogo from './CanonLogo'
 
 const LINKS = [
   ['/', 'Home'],
@@ -58,13 +59,7 @@ export default function Header({ mobileNav, onToggle }) {
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-in">
         <Link to="/" className="brand" aria-label={SITE.name}>
-          <span className="mark" aria-hidden>
-            <span className="mark-ring" />
-          </span>
-          <span className="brand-text">
-            <span className="brand-line">Canon PIXMA Zone</span>
-            <small>Jaipur</small>
-          </span>
+          <CanonLogo variant="header" />
         </Link>
 
         <nav className="nav" aria-label="Main">
