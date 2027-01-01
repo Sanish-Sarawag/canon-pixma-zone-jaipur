@@ -52,12 +52,23 @@ function Carousel() {
   const snapRef = useRef(null)
   const dragRef = useRef(false)
   const playingRef = useRef(true)
+  const hoveredRef = useRef(false)
+  const inViewRef = useRef(true)
   const pausedUntilRef = useRef(0)
   const resumeTimerRef = useRef(null)
 
   const containerRef = useRef()
   const trackRef = useRef()
   const dotsRef = useRef()
+
+  const syncPlaying = () => {
+    playingRef.current =
+      inViewRef.current &&
+      !hoveredRef.current &&
+      !dragRef.current &&
+      document.visibilityState === 'visible' &&
+      performance.now() >= pausedUntilRef.current
+  }
 
   const measure = () => {
     const card = trackRef.current?.querySelector('.bs-card')
@@ -70,9 +81,7 @@ function Carousel() {
     playingRef.current = false
     pausedUntilRef.current = performance.now() + ms
     clearTimeout(resumeTimerRef.current)
-    resumeTimerRef.current = setTimeout(() => {
-      if (document.visibilityState === 'visible') playingRef.current = true
-    }, ms)
+    resumeTimerRef.current = setTimeout(syncPlaying, ms)
   }
 
   useEffect(() => {
@@ -124,12 +133,13 @@ function Carousel() {
 
     const io = new IntersectionObserver(
       ([e]) => {
-        playingRef.current = e.isIntersecting && document.visibilityState === 'visible'
+        inViewRef.current = e.isIntersecting
+        syncPlaying()
       },
       { threshold: 0.15 }
     )
     io.observe(container)
-    const onVis = () => (playingRef.current = document.visibilityState === 'visible')
+    const onVis = () => syncPlaying()
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('resize', measure)
 
@@ -142,14 +152,17 @@ function Carousel() {
     }
   }, [N])
 
-  // Hover / keyboard focus pause
+  // Hover / keyboard focus pause — NEVER move cards while pointer is inside
   useEffect(() => {
     const c = containerRef.current
     if (!c) return
-    const on = () => (playingRef.current = false)
+    const on = () => {
+      hoveredRef.current = true
+      syncPlaying()
+    }
     const off = () => {
-      if (performance.now() < pausedUntilRef.current) return
-      playingRef.current = document.visibilityState === 'visible'
+      hoveredRef.current = false
+      syncPlaying()
     }
     c.addEventListener('pointerenter', on)
     c.addEventListener('pointerleave', off)
@@ -163,8 +176,8 @@ function Carousel() {
     }
   }, [])
 
-  // Drag / swipe — NEVER hijack clicks on buttons, links, or cards unless the
-  // user actually drags > 6px horizontally.
+  // Drag / swipe — only on non-interactive card chrome and only after >12px
+  // horizontal drag, so clicks on buttons/links ALWAYS redirect immediately.
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
@@ -176,8 +189,8 @@ function Carousel() {
 
     const down = (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return
-      // Never intercept real buttons or links!
-      if (e.target.closest('button, a, input, select, textarea')) return
+      // Never intercept buttons, links, inputs, or their nested icons/spans
+      if (e.target.closest('button, a, input, select, textarea, .bs-wa, .bs-details, .bs-art')) return
       startX = e.clientX
       startOff = offRef.current
       active = true
@@ -187,7 +200,7 @@ function Carousel() {
     const move = (e) => {
       if (!active) return
       const dx = e.clientX - startX
-      if (!dragged && Math.abs(dx) > 6) {
+      if (!dragged && Math.abs(dx) > 12) {
         dragged = true
         dragRef.current = true
         snapRef.current = null
@@ -288,31 +301,49 @@ function SwipeRow() {
 /* Product card                                                         */
 /* ------------------------------------------------------------------ */
 function Card({ p, inert }) {
-  const openWa = (e) => {
+  const msg =
+    p.mrp != null
+      ? `Hi, I want to know about the ${p.name} (MRP ${inr(p.mrp)}). Is it available?`
+      : `Hi, please share the price of the ${p.name}.`
+  const pageUrl = typeof location !== 'undefined' ? location.href : ''
+  const waHref = waUrl(msg, pageUrl)
+
+  const stop = (e) => e.stopPropagation()
+  const preventDrag = (e) => e.preventDefault()
+  const onWaClick = (e) => {
     e.stopPropagation()
     track.whatsapp({
       product: p.name,
       category: p.category,
       mrp: p.mrp,
-      page: location.pathname,
+      page: typeof location !== 'undefined' ? location.pathname : '/',
       type: 'product',
     })
-    const msg =
-      p.mrp != null
-        ? `Hi, I want to know about the ${p.name} (MRP ${inr(p.mrp)}). Is it available?`
-        : `Hi, please share the price of the ${p.name}.`
-    window.open(waUrl(msg, location.href), '_blank')
   }
   const ip = inert ? { tabIndex: -1 } : {}
   return (
     <article className="bs-card">
-      <Link to={`/product/${p.id}`} className="bs-art" tabIndex={inert ? -1 : undefined} aria-label={p.name}>
+      <Link
+        to={`/product/${p.id}`}
+        className="bs-art"
+        tabIndex={inert ? -1 : undefined}
+        aria-label={p.name}
+        draggable={false}
+        onPointerDown={stop}
+        onDragStart={preventDrag}
+      >
         <ProductVisual p={p} />
       </Link>
       <div className="bs-body">
         <div className="bs-tag">{CATEGORY_LABELS[p.category] || p.category}</div>
         <h3 className="bs-name">
-          <Link to={`/product/${p.id}`} {...ip}>
+          <Link
+            to={`/product/${p.id}`}
+            draggable={false}
+            onPointerDown={stop}
+            onDragStart={preventDrag}
+            {...ip}
+          >
             {p.name}
           </Link>
         </h3>
@@ -327,10 +358,27 @@ function Card({ p, inert }) {
             <b>Price on request</b>
           )}
         </div>
-        <button type="button" className="btn btn-dark btn-full bs-wa" onClick={openWa} {...ip}>
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-dark btn-full bs-wa"
+          draggable={false}
+          onPointerDown={stop}
+          onDragStart={preventDrag}
+          onClick={onWaClick}
+          {...ip}
+        >
           <WaIcon /> {waButtonLabel(p, 'product')}
-        </button>
-        <Link to={`/product/${p.id}`} className="bs-details" {...ip}>
+        </a>
+        <Link
+          to={`/product/${p.id}`}
+          className="bs-details"
+          draggable={false}
+          onPointerDown={stop}
+          onDragStart={preventDrag}
+          {...ip}
+        >
           View details <span aria-hidden>→</span>
         </Link>
       </div>

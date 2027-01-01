@@ -713,6 +713,19 @@
 .bs-loop .bs-set[aria-hidden='true'] .bs-card * {
   pointer-events: auto !important;
 }
+/* Even gap between looped .bs-set copies & crisp pointer cursor on links/buttons */
+.bs-loop .bs-set {
+  padding-right: 16px;
+}
+.bs-loop .bs-wa,
+.bs-loop .bs-details,
+.bs-loop .bs-art,
+.bs-loop .bs-name a {
+  cursor: pointer;
+}
+.bs-wa {
+  text-decoration: none;
+}
 
 /* ---------------- Interactive 3D CMYK Ink Section ---------------- */
 .ink-sec {
