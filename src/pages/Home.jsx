@@ -8,6 +8,7 @@ import { gsap, motionOn } from '../lib/motion'
 import { setHeroScroll, usePhase } from '../lib/experience'
 import { useTheme } from '../lib/theme'
 import HeroModel from '../components/HeroModel'
+import MobileHero3D from '../components/MobileHero3D'
 import CategoryStage from '../components/CategoryStage'
 import SpinStage from '../components/SpinStage'
 import InkBottles3D, { INK_BOTTLES } from '../components/InkBottles3D'
@@ -125,14 +126,28 @@ const QUICK_MODELS = ['G3730', 'G670', 'G3010', 'GX2070', 'GX7170', 'LBP122dw']
 
 export default function Home() {
   const phase = usePhase()
-  // Hero scroll state (kept intact)
+  const [isMobileHero, setIsMobileHero] = useState(() =>
+    typeof matchMedia !== 'undefined' && matchMedia('(max-width: 860px)').matches
+  )
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 860px)')
+    const on = () => setIsMobileHero(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+
+  // Hero scroll state (full travel on both desktop pinned hero & mobile hero)
   const [scrollP, setScrollP] = useState(0)
   useEffect(() => {
     const fn = () => {
       const h = document.getElementById('hero')
       if (!h) return
-      const max = Math.max(h.offsetHeight - innerHeight, 1)
-      const p = Math.min(window.scrollY / max, 1)
+      const isShort = h.offsetHeight <= innerHeight + 40
+      const max = isShort
+        ? Math.max(h.offsetHeight * 0.72, 260)
+        : Math.max(h.offsetHeight - innerHeight, 1)
+      const p = Math.min(Math.max(window.scrollY / max, 0), 1)
       setScrollP(p)
       setHeroScroll(p)
     }
@@ -220,25 +235,8 @@ export default function Home() {
               WhatsApp — we confirm stock and the final price.
             </p>
 
-            {/* Mobile-only crisp product showcase card (replaces washed-out bg ghost) */}
-            <div className="hero-mobile-card" aria-hidden>
-              <div className="hmc-badge">
-                <span className="hmc-dot" />
-                <span>MAXIFY · PIXMA · imageCLASS</span>
-              </div>
-              <img
-                src="/images/studio/cat-maxify.webp"
-                alt=""
-                width={420}
-                height={420}
-                loading="eager"
-                decoding="async"
-              />
-              <div className="hmc-foot">
-                <span>Live MRP Catalogue</span>
-                <strong>From ₹2,695</strong>
-              </div>
-            </div>
+            {/* Mobile-only frameless 3D model (auto-rotate + scroll print cycle, no OrbitControls) */}
+            {isMobileHero && <MobileHero3D scrollP={scrollP} />}
 
             <div className="hero-actions">
               <Link to="/printers" className="btn btn-dark">
@@ -401,6 +399,7 @@ export default function Home() {
               </div>
               <div className="biz-actions">
                 <button
+                  type="button"
                   className="btn btn-accent"
                   onClick={() => openWa('Hi, please share the price and availability of a plotter or photocopier. Model:')}
                 >
@@ -490,6 +489,7 @@ export default function Home() {
                     <h4>{s.name}</h4>
                     <p>{s.text}</p>
                     <button
+                      type="button"
                       className="btn btn-dark btn-sm svc-cta"
                       onClick={() => {
                         track.whatsapp({ page: location.pathname, type: 'service' })
@@ -567,6 +567,7 @@ export default function Home() {
                       <PhoneIcon /> Call us
                     </a>
                     <button
+                      type="button"
                       className="btn btn-accent btn-sm"
                       onClick={() => {
                         track.whatsapp({ page: '/visit', type: 'service' })

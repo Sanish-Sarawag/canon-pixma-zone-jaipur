@@ -17,29 +17,42 @@ export default function Reveal({ children, className = '', delay = 0 }) {
       el.classList.add('in')
     }
     const rect = el.getBoundingClientRect()
-    if (rect.top < window.innerHeight * 0.98 && rect.bottom > 0) {
+    if (rect.top < window.innerHeight * 0.98) {
       show()
       return
     }
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
-          if (en.isIntersecting) {
+          if (en.isIntersecting || en.boundingClientRect.top < window.innerHeight) {
             show()
             io.disconnect()
           }
         })
       },
-      { threshold: 0.02, rootMargin: '0px 0px -2% 0px' }
+      { threshold: 0, rootMargin: '0px 0px -2% 0px' }
     )
     io.observe(el)
-    // Hard safety net: never leave any section permanently invisible
+    // Hard safety net: never leave any section permanently invisible after scrolling
+    const onScroll = () => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 1.05) {
+        show()
+        io.disconnect()
+        window.removeEventListener('scroll', onScroll)
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     const guard = setTimeout(() => {
       const r = el.getBoundingClientRect()
-      if (r.top < window.innerHeight * 1.15) show()
+      if (r.top < window.innerHeight * 1.15) {
+        show()
+        io.disconnect()
+        window.removeEventListener('scroll', onScroll)
+      }
     }, 900)
     return () => {
       io.disconnect()
+      window.removeEventListener('scroll', onScroll)
       clearTimeout(guard)
     }
   }, [delay])

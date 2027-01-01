@@ -262,7 +262,7 @@ export default function Product() {
           {p.mrp != null ? inr(p.mrp) : 'Price on request'}
           <small>MRP, incl. all taxes</small>
         </div>
-        <button className="btn btn-accent btn-sm" onClick={() => openWa('enquire')}>
+        <button type="button" className="btn btn-accent btn-sm" onClick={() => openWa('enquire')}>
           <WaIcon /> {waButtonLabel(p, p.kind === 'consumable' ? 'consumable' : 'product')}
         </button>
       </div>
@@ -289,7 +289,7 @@ function ConsumableRow({ c }) {
         <div className="price-row">
           {c.mrp != null ? <div className="mrp">{inr(c.mrp)}<small>MRP, incl. taxes</small></div> : <div className="mrp-ask">Price on request</div>}
         </div>
-        <button className="btn btn-dark btn-sm wa" onClick={open} style={{ marginTop: 12, justifyContent: 'center' }}>
+        <button type="button" className="btn btn-dark btn-sm wa" onClick={open} style={{ marginTop: 12, justifyContent: 'center' }}>
           <WaIcon /> {waButtonLabel(c, 'consumable')}
         </button>
       </div>

@@ -92,7 +92,7 @@ function FaqSection() {
         <div className="faq-list">
           {FAQS.map((f, i) => (
             <div key={f.q} className={`faq-item ${open === i ? 'open' : ''}`}>
-              <button className="faq-q" onClick={() => setOpen(open === i ? -1 : i)}>
+              <button type="button" className="faq-q" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
                 {f.q}
                 <span className="plus">+</span>
               </button>

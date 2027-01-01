@@ -38,6 +38,7 @@ export default function Scanners() {
 
         <div className="filters">
           <button
+            type="button"
             className={`chip ${!type ? 'on' : ''}`}
             onClick={() => {
               const p = new URLSearchParams(params)
@@ -49,6 +50,7 @@ export default function Scanners() {
           </button>
           {TYPES.map(([key, label]) => (
             <button
+              type="button"
               key={key}
               className={`chip ${type === key ? 'on' : ''}`}
               onClick={() => {

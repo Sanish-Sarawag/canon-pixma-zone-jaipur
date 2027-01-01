@@ -95,13 +95,14 @@ export default function Header({ mobileNav, onToggle }) {
             onClick={onToggle}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileNav}
+            aria-controls="mobile-navigation"
           >
             <span />
           </button>
         </div>
       </div>
 
-      <div className={`mobile-nav ${mobileNav ? 'open' : ''}`}>
+      <div id="mobile-navigation" className={`mobile-nav ${mobileNav ? 'open' : ''}`}>
         {LINKS.map(([to, label]) => (
           <Link key={to} to={to} className={isActive(to) ? 'active' : ''}>
             {label}

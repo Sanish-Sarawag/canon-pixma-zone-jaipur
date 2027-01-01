@@ -38,6 +38,7 @@ export default function Photocopiers() {
 
         <div className="filters">
           <button
+            type="button"
             className={`chip ${!range ? 'on' : ''}`}
             onClick={() => {
               const p = new URLSearchParams(params)
@@ -49,6 +50,7 @@ export default function Photocopiers() {
           </button>
           {RANGES.map(([key, label]) => (
             <button
+              type="button"
               key={key}
               className={`chip ${range === key ? 'on' : ''}`}
               onClick={() => {

@@ -113,7 +113,7 @@ function SweepLight() {
    StrictMode's double-mount. */
 const BROTHER = MODEL.replace(/\.glb$/, '.glb.br') // /models/aura-p6.glb.br
 let modelPromise = null
-function loadModel() {
+export function loadModel() {
   if (!modelPromise) {
     modelPromise = (async () => {
       const gltfLoader = new GLTFLoader()

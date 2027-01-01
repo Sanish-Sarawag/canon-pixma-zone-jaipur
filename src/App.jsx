@@ -5,6 +5,7 @@ import { SITE } from './lib/site'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import WaFloat from './components/WaFloat'
+import ScrollTop from './components/ScrollTop'
 import Home from './pages/Home'
 import Printers from './pages/Printers'
 import InkToner from './pages/InkToner'
@@ -25,9 +26,20 @@ saveUtm()
 export default function App() {
   const { pathname, hash } = useLocation()
   const [mobileNav, setMobileNav] = useState(false)
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof matchMedia !== 'undefined' && matchMedia('(max-width: 860px)').matches
+  )
   const navigate = useNavigate()
   const phase = usePhase()
   const { toast } = useTheme()
+
+  useEffect(() => {
+    const mq = matchMedia('(max-width: 860px)')
+    const on = () => setIsMobileView(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   useEffect(() => {
     setMobileNav(false)
@@ -40,6 +52,16 @@ export default function App() {
     }
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname, hash])
+
+  // Close mobile drawer with Escape for keyboard accessibility
+  useEffect(() => {
+    if (!mobileNav) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileNav(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileNav])
 
   // No scroll lock, ever (brief §5 "scrolling is never locked"). The page is
   // scrollable and its hero copy / MRP note / CTAs visible from frame one; the
@@ -69,12 +91,15 @@ export default function App() {
 
   return (
     <div className={pathname.startsWith('/product/') ? 'product-page' : ''} data-phase={phase}>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {/* Permanent monumental PIXMA editorial watermark behind the whole site */}
       <div className="site-bg-pixma" aria-hidden>
         <span>PIXMA</span>
       </div>
       <Header mobileNav={mobileNav} onToggle={() => setMobileNav((v) => !v)} navigate={navigate} />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/printers" element={<Printers />} />
@@ -89,12 +114,13 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <ScrollTop />
       <WaFloat />
       {/* The one persistent 3D printer layer — the shared element of the
           preloader→hero transition. Mounted on the home route only (it fades
           out when the hero scrolls away). The GLB is cached by three, so
           navigating back to "/" reuses it without re-downloading. */}
-      {pathname === '/' && exp.use3d && <PrinterStage />}
+      {pathname === '/' && exp.use3d && !isMobileView && <PrinterStage />}
       {/* 2D preloader chrome — first-visit cinematic only (exp.cinematic).
           Self-manages its lifecycle from the store; unmounts on complete/fallback. */}
       {cinematic && phase !== 'complete' && phase !== 'fallback' && <Preloader />}

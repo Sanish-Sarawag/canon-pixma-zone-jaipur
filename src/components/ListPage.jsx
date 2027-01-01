@@ -100,6 +100,7 @@ export default function ListPage({
           {filterLabels &&
             Object.entries(filterLabels).map(([v, label]) => (
               <button
+                type="button"
                 key={v}
                 className={`chip ${params.get(searchKey) === v ? 'on' : ''}`}
                 onClick={() => setType(v)}
@@ -108,7 +109,7 @@ export default function ListPage({
               </button>
             ))}
           {(params.get(searchKey) || Object.keys(extras).length || q) && (
-            <button className="chip" onClick={clearAll}>
+            <button type="button" className="chip" onClick={clearAll}>
               Clear all
             </button>
           )}
@@ -137,6 +138,7 @@ export default function ListPage({
                   <span className="filter-group-label">{g.label}</span>
                   {g.options.map((o) => (
                     <button
+                      type="button"
                       key={o.v}
                       className={`fchip ${extras[g.key] === o.v ? 'on' : ''}`}
                       onClick={() => toggleExtra(g.key, o.v)}
@@ -209,10 +211,11 @@ export default function ListPage({
               the right one.
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <button className="btn btn-ghost" onClick={clearAll}>
+              <button type="button" className="btn btn-ghost" onClick={clearAll}>
                 Clear all filters
               </button>
               <button
+                type="button"
                 className="btn btn-accent"
                 onClick={() => {
                   track.whatsapp({ page: location.pathname, type: 'list-empty', search: q || undefined })

@@ -41,6 +41,7 @@ export default function Plotters() {
 
         <div className="filters">
           <button
+            type="button"
             className={`chip ${!fam ? 'on' : ''}`}
             onClick={() => {
               const p = new URLSearchParams(params)
@@ -52,6 +53,7 @@ export default function Plotters() {
           </button>
           {families.map((f) => (
             <button
+              type="button"
               key={f}
               className={`chip ${fam === f ? 'on' : ''}`}
               onClick={() => {
