@@ -47,6 +47,24 @@ export default function Header({ mobileNav, onToggle }) {
     return () => window.removeEventListener('scroll', fn)
   }, [])
 
+  // Keep --header-h synced to the exact live navbar height so sticky sub-bars
+  // (like Ink & Toner aisle labels) always sit flush with ZERO gap.
+  useEffect(() => {
+    const el = document.querySelector('.header')
+    if (!el) return
+    const sync = () => {
+      document.documentElement.style.setProperty('--header-h', `${Math.round(el.getBoundingClientRect().height)}px`)
+    }
+    sync()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null
+    ro?.observe(el)
+    window.addEventListener('resize', sync)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', sync)
+    }
+  }, [])
+
   const isActive = (to) =>
     to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(to + '/')
 
