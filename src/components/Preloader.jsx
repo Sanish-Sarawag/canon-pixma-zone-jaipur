@@ -47,40 +47,54 @@ export default function Preloader() {
   const baseDur = exp.use3d ? MIN_DURATION : LITE_DURATION
   const duration = Math.max(baseDur, preWait || 0)
 
-  // Drive %, fill-type clip, bar width, calibration dots & stage copy over
-  // the full 3s window via rAF (zero React re-renders per tick).
+  // Drive %, fill-type clip, GPU scaleX bar, calibration dots & stage copy
+  // via delta-normalized rAF (zero React re-renders, zero layout reflow).
   useEffect(() => {
     const t0 = performance.now()
+    let lastT = t0
     let raf = 0
     let shown = 0
+    let lastPct = -1
+    let lastStage = ''
 
-    const tick = () => {
-      const elapsed = performance.now() - t0
+    const tick = (now) => {
+      const elapsed = now - t0
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000))
+      lastT = now
+
       const timeFrac = Math.min(1, elapsed / duration)
-      // Mirror the normalized preloader timeline so PrinterStage reveals
-      // the 3D model on cue (Act 2) rather than popping in at frame zero.
       exp.preP = timeFrac
-      // Time-paced curve reaches 100% smoothly at the end of the window;
-      // on non-3D devices (mobile / low-power) don't wait on GLB loading.
+
       const timePct = easeOutCubic(timeFrac) * 100
       const real = exp.use3d ? Math.round(exp.progress) : 100
       const capByLoad = real >= 100 ? 100 : Math.min(95, Math.max(real + 15, timePct))
       const target = Math.min(timePct, capByLoad)
 
-      shown += (target - shown) * 0.14
+      // Frame-rate independent exponential smoothing (identical feel 30–120Hz)
+      const alpha = 1 - Math.exp(-dt * 9)
+      shown += (target - shown) * alpha
       if (real >= 100 && timeFrac >= 1) shown = 100
-      const p = Math.min(100, Math.round(shown))
 
-      if (pctRef.current) pctRef.current.textContent = String(p).padStart(2, '0')
-      if (barRef.current) barRef.current.style.width = `${p}%`
-      if (fillTypeRef.current) fillTypeRef.current.style.clipPath = `inset(0 ${100 - p}% 0 0)`
-      if (statusRef.current) statusRef.current.textContent = stageLabel(p, exp.phase === 'transitioning')
-      if (ringRef.current) ringRef.current.style.transform = `scale(${0.92 + (p / 100) * 0.08})`
+      const smoothP = Math.min(100, Math.max(0, shown))
+      const p = Math.round(smoothP)
 
-      dotsRef.current.forEach((dot, i) => {
-        if (!dot) return
-        dot.classList.toggle('is-lit', p >= (i + 1) * 22)
-      })
+      if (barRef.current) barRef.current.style.transform = `scaleX(${(smoothP / 100).toFixed(4)})`
+      if (fillTypeRef.current) fillTypeRef.current.style.clipPath = `inset(0 ${(100 - smoothP).toFixed(2)}% 0 0)`
+      if (ringRef.current) ringRef.current.style.transform = `scale(${(0.92 + (smoothP / 100) * 0.08).toFixed(4)})`
+
+      if (p !== lastPct) {
+        lastPct = p
+        if (pctRef.current) pctRef.current.textContent = String(p).padStart(2, '0')
+        dotsRef.current.forEach((dot, i) => {
+          if (!dot) return
+          dot.classList.toggle('is-lit', p >= (i + 1) * 22)
+        })
+      }
+      const st = stageLabel(p, exp.phase === 'transitioning')
+      if (st !== lastStage) {
+        lastStage = st
+        if (statusRef.current) statusRef.current.textContent = st
+      }
       raf = requestAnimationFrame(tick)
     }
 
@@ -191,7 +205,7 @@ export default function Preloader() {
             <i>%</i>
           </div>
           <div className="pre-bar" aria-hidden>
-            <span ref={barRef} style={{ width: '0%' }} />
+            <span ref={barRef} style={{ width: '100%', transform: 'scaleX(0)' }} />
           </div>
         </div>
 

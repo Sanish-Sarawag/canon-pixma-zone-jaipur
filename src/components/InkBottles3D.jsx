@@ -329,7 +329,7 @@ function InkBottleMesh({ meta, geometries, selected, onSelect, pointerRef }) {
         onSelect?.(meta.key)
       }}
     >
-      <group ref={groupRef} position={[0, 0, 0]}>
+      <group ref={groupRef} position={[0, 0, 0]} rotation={[0.08, Math.PI * 0.5, 0]}>
         <group position={[0, -0.95, 0]}>
           {/* Inner glossy liquid ink */}
           <mesh geometry={geometries.liquid}>
@@ -411,6 +411,28 @@ function InkBottleMesh({ meta, geometries, selected, onSelect, pointerRef }) {
   )
 }
 
+/* ---- Automatically fits all 4 CMYK bottles inside ANY viewport aspect ---- */
+function ResponsiveBottleCamera() {
+  const camera = useThree((s) => s.camera)
+  const size = useThree((s) => s.size)
+  useEffect(() => {
+    const aspect = size.width / Math.max(size.height, 1)
+    const vFov = (camera.fov * Math.PI) / 180
+    const halfTanV = Math.tan(vFov / 2)
+    const halfTanH = halfTanV * aspect
+    // Span covers all 4 bottles (x: -2.25..+2.25 + radius 0.48) + side breathing room
+    const needW = size.width < 520 ? 6.25 : 6.0
+    const needH = size.width < 520 ? 3.5 : 3.45
+    const dW = needW / 2 / Math.max(halfTanH, 0.01)
+    const dH = needH / 2 / Math.max(halfTanV, 0.01)
+    const z = Math.max(6.2, dW, dH)
+    camera.position.set(0, 0.16, z)
+    camera.lookAt(0, -0.02, 0)
+    camera.updateProjectionMatrix()
+  }, [camera, size.width, size.height])
+  return null
+}
+
 function BottleScene({ selectedKey, onSelect }) {
   const pointerRef = useRef({ x: 0, y: 0 })
   const geometries = useMemo(
@@ -441,6 +463,7 @@ function BottleScene({ selectedKey, onSelect }) {
 
   return (
     <>
+      <ResponsiveBottleCamera />
       <DarkStudioEnv />
       <ambientLight intensity={0.45} />
       <directionalLight position={[4, 6, 6]} intensity={2.2} color="#ffffff" />
