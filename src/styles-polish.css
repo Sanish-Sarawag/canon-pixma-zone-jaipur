@@ -100,9 +100,25 @@
 }
 
 /* ---------------- Preloader (The Watch FS 60P × Apple × Joonbyrd) ---------------- */
-/* Smooth choreographed fade for the 3D printer entrance inside the preloader */
-[data-phase='loading'] .printer-stage {
-  transition: opacity 0.95s var(--ease);
+/* Instant zero-delay rendering for sections, header & 3D stage */
+.reveal,
+.reveal.in {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+[data-phase='complete'] .header {
+  transform: none;
+  transition: border-color 0.25s ease;
+}
+.printer-stage {
+  transition: opacity 0.2s ease;
+}
+.hm3d-canvas {
+  transition: opacity 0.2s ease;
+}
+.hm3d-fallback {
+  transition: opacity 0.18s ease;
 }
 [data-phase='loading'] .pre-tl,
 [data-phase='loading'] .pre-tr,

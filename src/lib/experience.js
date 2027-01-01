@@ -34,21 +34,28 @@ function shouldPlayPreloader() {
 }
 
 export const exp = {
-  phase: 'loading',
+  phase: 'complete',
   use3d: false,
-  initial: true,
-  cinematic: false, // plays on EVERY reload when on "/" (and reduced-motion is off)
-  hasCompletedOnce: false, // stays true during in-app SPA nav so clicking Home won't replay
-  progress: 0,
-  preP: 0,
+  initial: false,
+  cinematic: false, // instant frame-1 rendering — zero preloader delay
+  hasCompletedOnce: true,
+  progress: 100,
+  preP: 1,
   heroScrollP: 0,
   readyAt: 0,
 }
 
 if (typeof window !== 'undefined') {
   exp.use3d = canAnimate3D() && webglOK()
-  exp.cinematic = shouldPlayPreloader()
-  // Clear legacy session flag so reloads always play the intro cleanly
+  // Allow opting back into the preloader explicitly via ?force3d=1 only
+  exp.cinematic = new URLSearchParams(location.search).has('force3d')
+  if (exp.cinematic) {
+    exp.phase = 'loading'
+    exp.initial = true
+    exp.hasCompletedOnce = false
+    exp.progress = 0
+    exp.preP = 0
+  }
   try {
     sessionStorage.removeItem('cpz_seen3d')
   } catch {}

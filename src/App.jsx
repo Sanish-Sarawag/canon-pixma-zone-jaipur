@@ -79,10 +79,8 @@ export default function App() {
   const cinematic = exp.cinematic && !exp.hasCompletedOnce && pathname === '/'
   useEffect(() => {
     if (cinematic) return // the <Preloader/> overlay owns this flow
-    setPhase('transitioning')
-    const t = setTimeout(() => setPhase('complete'), 400)
-    return () => clearTimeout(t)
-  }, [cinematic])
+    if (phase !== 'complete' && phase !== 'fallback') setPhase('complete')
+  }, [cinematic, phase])
 
   // Hard safety guard: never let 'transitioning' linger or keep the preloader
   // / z-index:73 layer alive on slow GPUs or interrupted timers.

@@ -187,33 +187,7 @@ export default function Home() {
     }
   }, [])
 
-  const revealed = useRef(false)
-  useEffect(() => {
-    if (!(phase === 'transitioning' || phase === 'complete' || phase === 'fallback')) return
-    if (revealed.current) return
-    revealed.current = true
-    if (!motionOn()) return
-    const root = heroRef.current
-    const copy = root.querySelectorAll('.hero-copy > *')
-    const stage = root.querySelector('.hero-3d')
-    const intro = gsap.fromTo(
-      copy,
-      { y: 26, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, stagger: 0.09, duration: 0.9, ease: 'power2.out' }
-    )
-    const stageIn = gsap.fromTo(
-      stage,
-      { autoAlpha: 0, y: 20 },
-      { autoAlpha: 1, y: 0, duration: 0.85, ease: 'power2.out' }
-    )
-    const guard = setTimeout(() => gsap.set([copy, stage], { clearProps: 'all' }), 1500)
-    return () => {
-      intro.kill()
-      stageIn.kill()
-      clearTimeout(guard)
-      gsap.set([copy, stage], { clearProps: 'all' })
-    }
-  }, [phase])
+  // Hero copy & 3D stage render immediately on frame 1 — zero intro fade delay.
 
   return (
     <>
