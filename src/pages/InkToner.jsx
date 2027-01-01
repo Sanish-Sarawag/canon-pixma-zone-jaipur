@@ -65,7 +65,7 @@ export default function InkToner() {
                 className={`ibb-pill${ink === 'red' ? ' is-active' : ''}`}
                 onClick={() => setInk('red')}
               >
-                <span className="ibb-dot" style={{ background: '#e11d2e' }} />
+                <span className="ibb-dot" style={{ background: '#cc0000' }} />
                 <span>Red</span>
               </button>
             </div>

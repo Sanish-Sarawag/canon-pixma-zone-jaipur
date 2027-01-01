@@ -534,7 +534,9 @@ export default function Home() {
                   loading="lazy"
                 />
                 <div className="visit-photo-cap">
-                  <span className="eyebrow" style={{ marginBottom: 4, color: '#fff' }}>Authorised Zone</span>
+                  <span className="eyebrow" style={{ marginBottom: 4, color: '#fff' }}>
+                    {SITE.authorisedConfirmed ? 'Authorised Zone' : 'Jaipur Store'}
+                  </span>
                   <strong>T-74, Raisar Plaza · Indira Bazar, Jaipur</strong>
                 </div>
               </div>
@@ -857,7 +859,7 @@ function InkSection({ onWa }) {
               onClick={() => setInk('red')}
               title="Reset to Canon Red theme"
             >
-              <span className="ibb-dot" style={{ background: '#e11d2e' }} />
+              <span className="ibb-dot" style={{ background: '#cc0000' }} />
               <span>Red</span>
             </button>
           </div>

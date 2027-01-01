@@ -38,7 +38,9 @@ export default function CanonLogo({ variant = 'header' }) {
         </div>
         <div className="brand-meta-row">
           <span className="brand-city">Jaipur</span>
-          <span className="brand-auth-pill">Authorised Retail Partner</span>
+          <span className="brand-auth-pill">
+            {SITE.authorisedConfirmed ? 'Authorised Retail Partner' : 'Independent Retail Store'}
+          </span>
         </div>
       </div>
     )
@@ -52,7 +54,7 @@ export default function CanonLogo({ variant = 'header' }) {
           <span className="brand-divider" aria-hidden="true" />
           <span className="brand-sub">PIXMA Zone</span>
         </div>
-        <small>Authorised Retail · Jaipur</small>
+        <small>{SITE.authorisedConfirmed ? 'Authorised Retail · Jaipur' : 'Independent Retail · Jaipur'}</small>
       </div>
     )
   }

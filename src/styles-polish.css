@@ -27,8 +27,8 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(145deg, #e82132, #b50f1d);
-  box-shadow: 0 6px 16px rgba(225, 29, 46, 0.28);
+  background: linear-gradient(145deg, #cc0000, #a30000);
+  box-shadow: 0 6px 16px rgba(204, 0, 0, 0.28);
   display: grid;
   place-items: center;
 }
@@ -80,7 +80,7 @@
 }
 .mobile-nav a.active {
   color: var(--accent);
-  background: rgba(225, 29, 46, 0.04);
+  background: rgba(204, 0, 0, 0.04);
 }
 
 /* ---------------- Section split headers ---------------- */
@@ -287,7 +287,7 @@
   transition: none;
   will-change: transform;
   background: linear-gradient(90deg, var(--accent), #ff4655);
-  box-shadow: 0 0 12px rgba(225, 29, 46, 0.45);
+  box-shadow: 0 0 12px rgba(204, 0, 0, 0.45);
 }
 .pre-br {
   position: absolute;
@@ -342,7 +342,7 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: rgba(225, 29, 46, 0.08);
+  background: rgba(204, 0, 0, 0.08);
   color: var(--accent);
   display: grid;
   place-items: center;
@@ -661,7 +661,7 @@
   font-size: 11px;
   font-weight: 800;
   color: var(--accent);
-  background: rgba(225, 29, 46, 0.1);
+  background: rgba(204, 0, 0, 0.1);
   padding: 2px 7px;
   border-radius: 6px;
 }
@@ -1159,7 +1159,7 @@
   width: 44px;
   height: 44px;
   border-radius: 13px;
-  background: rgba(225, 29, 46, 0.08);
+  background: rgba(204, 0, 0, 0.08);
   color: var(--accent);
   display: grid;
   place-items: center;
@@ -2065,8 +2065,10 @@ body,
 
 /* ---- CMYK Ink Accent Themes (triggered by clicking the 3D ink bottles) ---- */
 :root {
-  --accent-rgb: 225, 29, 46;
-  --accent-soft: rgba(225, 29, 46, 0.09);
+  --accent: #cc0000;
+  --accent-dark: #a30000;
+  --accent-rgb: 204, 0, 0;
+  --accent-soft: rgba(204, 0, 0, 0.08);
   --accent-on: #ffffff;
 }
 :root[data-ink='C'] {
@@ -2777,10 +2779,25 @@ textarea:focus-visible {
   width: auto;
   object-fit: contain;
   user-select: none;
+  /* Preserve authentic official Canon Red (#CC0000) with zero distortion */
+  filter: none;
 }
+/* Official clear-space isolation plate on dark backgrounds so the unaltered
+   genuine Canon Red logo keeps authentic color & crisp contrast. */
 .canon-wm-img.on-dark,
 :root[data-mode='dark'] .canon-wm-img {
-  filter: brightness(1.18) saturate(1.08);
+  background: #ffffff;
+  padding: 5px 10px;
+  border-radius: 6px;
+  box-sizing: content-box;
+}
+:root[data-mode='dark'] .canon-wm-img.canon-wm-xs {
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+:root[data-mode='dark'] .canon-wm-img.canon-wm-sm {
+  padding: 4px 8px;
+  border-radius: 5px;
 }
 .canon-wm-img.canon-wm-xs {
   height: 11px;
@@ -2792,7 +2809,7 @@ textarea:focus-visible {
   height: 20px;
 }
 .canon-wm-img.canon-wm-lg {
-  height: 26px;
+  height: 24px;
 }
 @media (max-width: 640px) {
   .canon-wm-img.canon-wm-sm {
@@ -2803,6 +2820,24 @@ textarea:focus-visible {
   .canon-wm-img.canon-wm-sm {
     height: 13.5px;
   }
+}
+
+/* Official Canon typography precision: crisp tabular numerals for MRPs/counts */
+.mrp,
+.bs-price b,
+.bp,
+.pre-pct,
+.count-line,
+.hmc-foot strong {
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2.title,
+h3 {
+  letter-spacing: -0.028em;
+}
+.eyebrow {
+  letter-spacing: 0.12em;
 }
 
 .brand-lockup {
@@ -2903,9 +2938,9 @@ textarea:focus-visible {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 43, 56, 0.14);
-  border: 1px solid rgba(255, 43, 56, 0.34);
-  color: #ffb8bc;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.88);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -2916,7 +2951,7 @@ textarea:focus-visible {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #ff2b38;
+  background: #cc0000;
 }
 
 /* Hero eyebrow Canon micro-badge */

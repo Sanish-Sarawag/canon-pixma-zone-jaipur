@@ -223,8 +223,9 @@ export default function Product() {
             <h2 className="story-claim">{storyFor(p) || p.short}</h2>
             <p className="story-sub">
               {(p.features || []).slice(0, 3).join(' · ')}
-              {' — '}sourced through Canon India's authorised dealer network and covered by the full
-              Canon warranty.
+              {SITE.authorisedConfirmed
+                ? " — sourced through Canon India's authorised dealer network and covered by standard Canon India warranty."
+                : ' — genuine sealed Canon product covered by standard Canon India warranty.'}
             </p>
           </div>
         )}

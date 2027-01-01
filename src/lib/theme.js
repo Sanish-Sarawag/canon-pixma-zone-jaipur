@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react'
 
 export const INK_THEMES = {
-  red: { label: 'Canon Red', hex: '#e11d2e' },
+  red: { label: 'Canon Red', hex: '#cc0000' },
   C: { label: 'Cyan', hex: '#00b8e1' },
   M: { label: 'Magenta', hex: '#ee0084' },
   Y: { label: 'Yellow', hex: '#e6a800' },
@@ -30,7 +30,7 @@ function applyToDom() {
   root.setAttribute('data-mode', state.mode)
   root.setAttribute('data-ink', state.ink)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', state.mode === 'dark' ? '#0c0d10' : '#f6f5f2')
+  if (meta) meta.setAttribute('content', state.mode === 'dark' ? '#0d0d0f' : '#fafafa')
 }
 
 export function initTheme() {

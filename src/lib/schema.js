@@ -19,7 +19,9 @@ export function localBusinessJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'Store',
     name: SITE.name,
-    description: 'Authorised Canon PIXMA zone: printers, ink, plotters and photocopiers with MRP in Jaipur.',
+    description: SITE.authorisedConfirmed
+      ? 'Authorised Canon PIXMA zone: printers, ink, plotters and photocopiers with MRP in Jaipur.'
+      : 'Independent retail store in Jaipur offering Canon printers, inks, plotters and photocopiers with MRP.',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'T-74, Raisar Plaza, Indira Bazar',

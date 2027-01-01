@@ -60,10 +60,12 @@ export default function Footer() {
             without notice; confirm the final price on WhatsApp before purchase.
           </p>
           <p style={{ marginTop: 12 }}>
-            <strong>Trademark:</strong> Canon, PIXMA, MAXIFY, imageCLASS, imagePROGRAF, imageRUNNER,
-            imageFORCE and SELPHY are trademarks of Canon Inc. or Canon India (P) Ltd. This website
-            is an independent authorised retail outlet and is not owned or operated by Canon Inc. or
-            Canon India (P) Ltd.
+            <strong>Affiliation &amp; Trademark:</strong> Canon, PIXMA, MAXIFY, imageCLASS,
+            imagePROGRAF, imageRUNNER, imageFORCE, CanoScan and SELPHY are registered trademarks of
+            Canon Inc. or Canon India Pvt. Ltd.{' '}
+            {SITE.authorisedConfirmed
+              ? 'This website is operated by an independent authorised retail outlet and is not owned or operated by Canon Inc. or Canon India Pvt. Ltd.'
+              : 'This website is operated by an independent retail store in Jaipur and is not owned, operated, or endorsed by Canon Inc. or Canon India Pvt. Ltd.'}
           </p>
           <p style={{ marginTop: 12 }}>© {new Date().getFullYear()} Canon PIXMA Zone Jaipur</p>
         </div>

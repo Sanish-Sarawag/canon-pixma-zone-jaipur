@@ -13,6 +13,10 @@ export const SITE = {
   name: 'Canon PIXMA Zone Jaipur',
   // Official Canon logo extracted from the user-provided image
   logoUrl: '/images/canon-logo.png',
+  // PENDING CLIENT: flip to true ONLY after written proof of Canon India
+  // authorised dealer status (brief §2). Until then copy stays neutral so the
+  // site never misleadingly implies official Canon authorisation.
+  authorisedConfirmed: false,
   // PENDING CLIENT: “Rajasthan’s Best” needs a supporting fact (award / rating /
   // sales rank). Flip taglineConfirmed to true ONLY when the client confirms
   // it in writing; until then every surface shows the safe taglineFallback.
@@ -38,9 +42,14 @@ export const activeTagline = () => (SITE.taglineConfirmed ? SITE.tagline : SITE.
 
 // PENDING CLIENT — trust strip. Only client-confirmed facts may stay live.
 export const TRUST_POINTS = [
-  { title: 'Authorised Canon PIXMA Zone', text: 'Every machine is sourced through Canon India’s authorised dealer network.' },
+  {
+    title: SITE.authorisedConfirmed ? 'Authorised Canon PIXMA Zone' : 'Jaipur Canon Specialist',
+    text: SITE.authorisedConfirmed
+      ? 'Every machine is sourced through Canon India’s authorised dealer network.'
+      : 'Dedicated store in Indira Bazar for Canon printers, inks, plotters and photocopiers.',
+  },
   { title: '100% genuine Canon', text: 'Printers, inks and toners are genuine Canon products, sealed at source.' },
-  { title: 'Full Canon warranty', text: 'Every machine carries the complete Canon India warranty.' },
+  { title: 'Canon India warranty', text: 'Every new machine carries standard Canon India warranty coverage.' },
   { title: 'In-house service', text: 'Installation, repair and AMC handled at the shop, in Jaipur.' },
 ]
 
@@ -79,7 +88,9 @@ export const SERVICES = [
 export const FAQS = [
   {
     q: 'Are these products genuine Canon?',
-    a: 'Yes. Every printer, ink bottle and toner we sell is a genuine Canon product, sourced through the authorised dealer channel and covered by the full Canon India warranty.',
+    a: SITE.authorisedConfirmed
+      ? 'Yes. Every printer, ink bottle and toner we sell is a genuine Canon product, sourced through the authorised dealer channel and covered by the full Canon India warranty.'
+      : 'Yes. We deal in genuine, sealed Canon printers, ink bottles and toners covered by standard Canon India warranty terms.',
   },
   {
     q: 'What warranty do I get?',
