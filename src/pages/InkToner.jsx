@@ -1,6 +1,9 @@
+import { lazy, Suspense } from 'react'
 import ListPage from '../components/ListPage'
 import Seo from '../components/Seo'
-import InkBottles3D, { INK_BOTTLES } from '../components/InkBottles3D'
+import { INK_BOTTLES } from '../data/inkBottles'
+
+const InkBottles3D = lazy(() => import('../components/InkBottles3D'))
 import { waUrl } from '../lib/format'
 import { track } from '../lib/track'
 import { useTheme } from '../lib/theme'
@@ -79,7 +82,9 @@ export default function InkToner() {
             </div>
           </div>
           <div className="ink-page-hero-3d">
-            <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
+            <Suspense fallback={<div className="ink-3d-stage" style={{ minHeight: 280 }} aria-hidden="true" />}>
+              <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
+            </Suspense>
           </div>
         </div>
       </section>

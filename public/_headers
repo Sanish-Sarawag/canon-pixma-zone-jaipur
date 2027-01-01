@@ -1,0 +1,12 @@
+/* Long-term immutable caching for hashed bundles, 3D models & images */
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/models/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/Canon-Product-Images-217/*
+  Cache-Control: public, max-age=2592000

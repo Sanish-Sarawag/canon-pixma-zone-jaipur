@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation, Link, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { saveUtm } from './lib/format'
 import { SITE } from './lib/site'
 import Header from './components/Header'
@@ -7,19 +7,22 @@ import Footer from './components/Footer'
 import WaFloat from './components/WaFloat'
 import ScrollTop from './components/ScrollTop'
 import Home from './pages/Home'
-import Printers from './pages/Printers'
-import InkToner from './pages/InkToner'
-import Plotters from './pages/Plotters'
-import Photocopiers from './pages/Photocopiers'
-import Scanners from './pages/Scanners'
-import Services from './pages/Services'
-import Contact from './pages/Contact'
-import Product from './pages/Product'
-import NotFound from './pages/NotFound'
 import Preloader from './components/Preloader'
-import PrinterStage from './components/PrinterStage'
 import { exp, usePhase, setPhase } from './lib/experience'
 import { useTheme } from './lib/theme'
+
+// Code-split secondary routes & heavy Three.js stage so first paint never
+// waits for 930 KB of 3D code or unused catalogue pages.
+const Printers = lazy(() => import('./pages/Printers'))
+const InkToner = lazy(() => import('./pages/InkToner'))
+const Plotters = lazy(() => import('./pages/Plotters'))
+const Photocopiers = lazy(() => import('./pages/Photocopiers'))
+const Scanners = lazy(() => import('./pages/Scanners'))
+const Services = lazy(() => import('./pages/Services'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Product = lazy(() => import('./pages/Product'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const PrinterStage = lazy(() => import('./components/PrinterStage'))
 
 saveUtm()
 
@@ -100,27 +103,30 @@ export default function App() {
       </div>
       <Header mobileNav={mobileNav} onToggle={() => setMobileNav((v) => !v)} navigate={navigate} />
       <main id="main-content" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/printers" element={<Printers />} />
-          <Route path="/ink-toner" element={<InkToner />} />
-          <Route path="/plotters" element={<Plotters />} />
-          <Route path="/photocopiers" element={<Photocopiers />} />
-          <Route path="/scanners" element={<Scanners />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/product/:id" element={<Product />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} aria-hidden="true" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/printers" element={<Printers />} />
+            <Route path="/ink-toner" element={<InkToner />} />
+            <Route path="/plotters" element={<Plotters />} />
+            <Route path="/photocopiers" element={<Photocopiers />} />
+            <Route path="/scanners" element={<Scanners />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/product/:id" element={<Product />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <ScrollTop />
       <WaFloat />
-      {/* The one persistent 3D printer layer — the shared element of the
-          preloader→hero transition. Mounted on the home route only (it fades
-          out when the hero scrolls away). The GLB is cached by three, so
-          navigating back to "/" reuses it without re-downloading. */}
-      {pathname === '/' && exp.use3d && !isMobileView && <PrinterStage />}
+      {/* The one persistent 3D printer layer — lazy-loaded on desktop home only */}
+      {pathname === '/' && exp.use3d && !isMobileView && (
+        <Suspense fallback={null}>
+          <PrinterStage />
+        </Suspense>
+      )}
       {/* 2D preloader chrome — first-visit cinematic only (exp.cinematic).
           Self-manages its lifecycle from the store; unmounts on complete/fallback. */}
       {cinematic && phase !== 'complete' && phase !== 'fallback' && <Preloader />}

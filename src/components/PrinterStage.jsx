@@ -2,10 +2,10 @@ import { Component, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { gsap } from '../lib/motion'
-import { exp, setFallback, usePhase, reportLoad } from '../lib/experience'
-import { MODEL, NATIVE, TARGET_W, TARGET_CY, BASE_Y, PRINT_CLIP } from './HeroModel'
+import { exp, setFallback, usePhase } from '../lib/experience'
+import { loadModel } from '../lib/loadPrinterModel'
+import { NATIVE, TARGET_W, TARGET_CY, BASE_Y, PRINT_CLIP } from './HeroModel'
 import { preloaderPoses, heroPose } from '../lib/cameraPoses'
 
 // ---------------------------------------------------------------------------
@@ -103,45 +103,8 @@ function SweepLight() {
   return <pointLight ref={light} color="#fff6e6" intensity={0} distance={9} decay={2} />
 }
 
-/* ---- model loading (brief §9: ship the 332 KB brotli, not the 4 MB raw GLB) ----
-   The .br sibling is ~8% the raw size. We fetch it, decompress it in the
-   browser via DecompressionStream('brotli'), and parse the bytes with a bare
-   GLTFLoader (no URL, so the GLTFLoader's own fetcher isn't involved). On ANY
-   fetch/decompress error we fall back to the raw GLB path; on a model failure
-   the SceneErrorBoundary keeps the existing still-photo fallback untouched.
-   A module-level cache means the (heavy) parse happens once, even under
-   StrictMode's double-mount. */
-const BROTHER = MODEL.replace(/\.glb$/, '.glb.br') // /models/aura-p6.glb.br
-let modelPromise = null
-export function loadModel() {
-  if (!modelPromise) {
-    modelPromise = (async () => {
-      const gltfLoader = new GLTFLoader()
-      // Primary: the brotli sibling (~340 KB).
-      try {
-        reportLoad(30) // download started
-        const res = await fetch(BROTHER)
-        if (!res.ok) throw new Error(`brotli fetch ${res.status}`)
-        const buf = await res.arrayBuffer()
-        reportLoad(70) // bytes in hand, decompressing + parsing
-        const gltf = await new Promise((resolve, reject) =>
-          gltfLoader.parse(buf, '', resolve, undefined, reject)
-        )
-        reportLoad(100)
-        return gltf
-      } catch (err) {
-        // Fallback: the raw GLB (kept on disk for hosts without brotli).
-        console.warn('[3D] brotli model unavailable, falling back to raw GLB:', err)
-        const gltf = await new Promise((resolve, reject) =>
-          gltfLoader.load(MODEL, resolve, (e) => e.total && reportLoad(30 + Math.min(60, (e.loaded / e.total) * 60)), reject)
-        )
-        reportLoad(100)
-        return gltf
-      }
-    })()
-  }
-  return modelPromise
-}
+// 3D model loading lives in ../lib/loadPrinterModel.js (gzipped 859 KB fast path
+// with native DecompressionStream, zero Content-Encoding header dependency).
 
 function FittedModel() {
   const [gltf, setGltf] = useState(null)

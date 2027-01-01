@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
 import { exp } from '../lib/experience'
-import { loadModel } from './PrinterStage'
+import { loadModel } from '../lib/loadPrinterModel'
 import { NATIVE, TARGET_W, TARGET_CY, BASE_Y, PRINT_CLIP, STILL } from './HeroModel'
 
 // ---------------------------------------------------------------------------

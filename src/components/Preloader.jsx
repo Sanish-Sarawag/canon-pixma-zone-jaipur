@@ -12,10 +12,10 @@ import CanonLogo from './CanonLogo'
 // CMYK calibration dots, stage-by-stage status labels, and 00 → 100% readout.
 // ---------------------------------------------------------------------------
 
-const MIN_DURATION = 3000 // full 3s cinematic pacing on 3D desktop
-const LITE_DURATION = 2200 // crisp, snappy pacing on mobile / low-power devices
-const HARD_CAP = 4600 // safety fallback if the GLB stalls on a slow connection
-const DOLLY = 1450 // ms for camera dolly + settle, then complete
+const MIN_DURATION = 1650 // crisp, composed pacing on 3D desktop (was 3000ms)
+const LITE_DURATION = 1150 // ultra-snappy pacing on mobile / low-power devices (was 2200ms)
+const HARD_CAP = 3200 // safety fallback if the GLB stalls on a slow connection
+const DOLLY = 950 // ms for camera dolly + settle, then complete
 
 const preWait = (() => {
   const m = new URLSearchParams(location.search).get('prewait')

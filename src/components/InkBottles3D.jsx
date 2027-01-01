@@ -15,60 +15,8 @@ import * as THREE from 'three'
 // or the user prefers reduced motion.
 // ---------------------------------------------------------------------------
 
-export const INK_BOTTLES = [
-  {
-    key: 'C',
-    name: 'Cyan',
-    code: 'GI-71 C',
-    hex: '#00b8e1',
-    darkHex: '#007a9c',
-    labelBg: '#063344',
-    yield: '7,700 pages (colour set)',
-    mrpNote: '₹695',
-    modelQuery: 'G3730',
-    x: -2.25,
-    phase: 0,
-  },
-  {
-    key: 'M',
-    name: 'Magenta',
-    code: 'GI-71 M',
-    hex: '#ee0084',
-    darkHex: '#a1005a',
-    labelBg: '#3e0727',
-    yield: '7,700 pages (colour set)',
-    mrpNote: '₹695',
-    modelQuery: 'G3730',
-    x: -0.75,
-    phase: 1.4,
-  },
-  {
-    key: 'Y',
-    name: 'Yellow',
-    code: 'GI-71 Y',
-    hex: '#ffd400',
-    darkHex: '#b89400',
-    labelBg: '#3f3506',
-    yield: '7,700 pages (colour set)',
-    mrpNote: '₹695',
-    modelQuery: 'G3730',
-    x: 0.75,
-    phase: 2.8,
-  },
-  {
-    key: 'K',
-    name: 'Pigment Black',
-    code: 'GI-71 BK',
-    hex: '#2c2f36',
-    darkHex: '#101216',
-    labelBg: '#121316',
-    yield: '6,000 pages',
-    mrpNote: '₹795',
-    modelQuery: 'G3730',
-    x: 2.25,
-    phase: 4.1,
-  },
-]
+import { INK_BOTTLES } from '../data/inkBottles'
+export { INK_BOTTLES }
 
 function canUseWebGL() {
   if (typeof window === 'undefined') return false

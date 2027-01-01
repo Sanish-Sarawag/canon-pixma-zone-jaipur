@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { visibleMachines, findInkForModel } from '../data/registry'
 import { inr, waUrl } from '../lib/format'
@@ -8,11 +8,14 @@ import { gsap, motionOn } from '../lib/motion'
 import { setHeroScroll, usePhase } from '../lib/experience'
 import { useTheme } from '../lib/theme'
 import HeroModel from '../components/HeroModel'
-import MobileHero3D from '../components/MobileHero3D'
 import { CanonWordmark } from '../components/CanonLogo'
 import CategoryStage from '../components/CategoryStage'
 import SpinStage from '../components/SpinStage'
-import InkBottles3D, { INK_BOTTLES } from '../components/InkBottles3D'
+import { INK_BOTTLES } from '../data/inkBottles'
+
+// Lazy-load 3D WebGL components so initial HTML/CSS/Hero copy paints immediately
+const MobileHero3D = lazy(() => import('../components/MobileHero3D'))
+const InkBottles3D = lazy(() => import('../components/InkBottles3D'))
 import Seo from '../components/Seo'
 import { websiteJsonLd, localBusinessJsonLd, faqJsonLd } from '../lib/schema'
 import Reveal from '../components/Reveal'
@@ -240,7 +243,25 @@ export default function Home() {
             </p>
 
             {/* Mobile-only frameless 3D model (auto-rotate + scroll print cycle, no OrbitControls) */}
-            {isMobileHero && <MobileHero3D scrollP={scrollP} />}
+            {isMobileHero && (
+              <Suspense
+                fallback={
+                  <div className="hero-mobile-3d" aria-hidden="true">
+                    <img
+                      src="/images/studio/cat-maxify.webp"
+                      alt=""
+                      className="hm3d-fallback is-shown"
+                      width={420}
+                      height={420}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                }
+              >
+                <MobileHero3D scrollP={scrollP} />
+              </Suspense>
+            )}
 
             <div className="hero-actions">
               <Link to="/printers" className="btn btn-dark">
@@ -836,7 +857,9 @@ function InkSection({ onWa }) {
         </Reveal>
 
         {/* Real-time interactive 3D CMYK ink bottles */}
-        <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
+        <Suspense fallback={<div className="ink-3d-stage" style={{ minHeight: 320 }} aria-hidden="true" />}>
+          <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
+        </Suspense>
 
         {/* Live selected bottle detail & theme switcher bar */}
         <div className="ink-bottle-bar" role="status" aria-live="polite">
