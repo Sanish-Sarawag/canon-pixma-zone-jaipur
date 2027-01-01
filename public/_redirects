@@ -1,0 +1,5 @@
+# Netlify SPA rewrites — serve index.html for every path so clean URLs
+# (/printers, /product/g3730, …) and refreshes resolve. Netlify is the
+# configured host; on Cloudflare Workers / Vercel the equivalent is a single
+# catch-all rewrite to /index.html (see README if the host differs).
+/*    /index.html   200

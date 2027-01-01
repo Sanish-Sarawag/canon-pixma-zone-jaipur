@@ -1,0 +1,16 @@
+node_modules
+dist
+_vite_temp*
+_brief_tmp*
+_brief_text.txt
+brief-text.txt
+_brief_tmp.zip
+.DS_Store
+
+# Client's working sheet — regenerated from products.js + overrides.js
+products.csv
+
+# Local env files
+.env
+.env.*
+!.env.example

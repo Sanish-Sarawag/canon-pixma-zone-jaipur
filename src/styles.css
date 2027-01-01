@@ -1,0 +1,3087 @@
+/* ============================================================================
+   Canon PIXMA Zone Jaipur — design system per brief §5
+   off-white + soft grey, one near-black section, one strong red accent,
+   Manrope, very large headlines, quiet body, lots of space.
+   ========================================================================= */
+
+:root {
+  --bg: #f6f5f2;
+  --bg-soft: #ecebe6;
+  --card: #ffffff;
+  --ink: #141416;
+  --ink-2: #55555c;
+  --ink-3: #8b8b92;
+  --line: #e4e2dc;
+  --line-2: #d5d3cc;
+  --accent: #e11d2e;
+  --accent-dark: #b50f1d;
+  --dark: #131315;
+  --dark-2: #1d1d20;
+  --c-cyan: #00b8e1;
+  --c-magenta: #ee0084;
+  --c-yellow: #ffd400;
+  --c-black: #232326;
+  --r: 20px;
+  --r-lg: 28px;
+  --shadow-card: 0 1px 2px rgba(20, 20, 22, 0.04), 0 10px 30px rgba(20, 20, 22, 0.07);
+  --shadow-hover: 0 2px 4px rgba(20, 20, 22, 0.06), 0 24px 48px rgba(20, 20, 22, 0.13);
+  --font: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  font-weight: 800;
+}
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button {
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.container {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+}
+.section {
+  padding: 96px 0;
+}
+.section-sm {
+  padding: 64px 0;
+}
+.section-dark {
+  background: var(--dark);
+  color: #fff;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.section-dark .eyebrow {
+  color: #ff5b66;
+}
+h2.title {
+  font-size: clamp(30px, 4vw, 46px);
+  margin-bottom: 14px;
+}
+.lede {
+  color: var(--ink-2);
+  font-size: 16px;
+  max-width: 640px;
+}
+.section-dark .lede {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* ---------------- buttons ---------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 999px;
+  padding: 15px 26px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease), background 0.3s, color 0.3s;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: scale(0.985);
+}
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(225, 29, 46, 0.28);
+}
+.btn-accent:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+}
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-dark:hover {
+  transform: translateY(-1px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line-2);
+}
+.btn-ghost:hover {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.section-dark .btn-ghost {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+}
+.btn .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.85;
+}
+.btn-sm {
+  padding: 11px 18px;
+  font-size: 13.5px;
+}
+.btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+/* ---------------- header ---------------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(246, 245, 242, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.4s;
+}
+.header.scrolled {
+  border-bottom-color: var(--line);
+}
+/* Nav reveal: while the preloader runs the header is hidden (behind the
+   .pre-bg cover, off the top edge). As the transition fires it drops down
+   subtly from the top — a clean, watch-site reveal. Pure CSS off data-phase. */
+[data-phase='loading'] .header {
+  transform: translateY(-100%);
+}
+[data-phase='transitioning'] .header,
+[data-phase='complete'] .header,
+[data-phase='fallback'] .header {
+  transform: translateY(0);
+  transition: transform 0.85s var(--ease);
+}
+.header-in {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 68px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.brand-line {
+  font-size: 14.5px;
+}
+.brand .mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.brand small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.nav a {
+  white-space: nowrap;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color 0.3s, background 0.3s;
+}
+.nav a:hover {
+  color: var(--ink);
+  background: var(--bg-soft);
+}
+.nav a.active {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.header-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Base state first, so the ≤1180px media rule (later in source) can override
+   display cleanly — otherwise the base `display:none` would win at every width
+   and the hamburger would never show. */
+.menu-btn {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+/* The full 8-item nav + WhatsApp CTA only fits from ~1180px up. Below that the
+   nav collapses to the hamburger so the CTA is never pushed past the viewport
+   edge (a 55px horizontal-overflow bug at 1024/1024/1280-class widths). */
+@media (max-width: 1180px) {
+  .nav {
+    display: none;
+  }
+  .menu-btn {
+    display: grid;
+  }
+  .header-in {
+    gap: 12px;
+  }
+  .brand {
+    flex: 1;
+    min-width: 0;
+    gap: 9px;
+  }
+  .brand-line {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .brand small {
+    font-size: 9.5px;
+  }
+  .brand .mark {
+    width: 30px;
+    height: 30px;
+  }
+  .wa-cta {
+    flex: 0 0 auto;
+    padding: 11px 15px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .wa-cta-label {
+    white-space: nowrap;
+  }
+}
+.menu-btn span {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: var(--ink);
+  position: relative;
+}
+.menu-btn span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 16px;
+  height: 2px;
+  background: var(--ink);
+}
+.mobile-nav {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.5s var(--ease);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.mobile-nav.open {
+  max-height: 480px;
+}
+.mobile-nav a {
+  display: block;
+  padding: 15px 22px;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+
+/* floating WhatsApp button */
+.wa-float {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 70;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.4);
+  transition: transform 0.4s var(--ease);
+}
+.wa-float:hover {
+  transform: scale(1.06);
+}
+.wa-float svg {
+  width: 27px;
+  height: 27px;
+}
+@media (min-width: 861px) {
+  .product-page .wa-float {
+    display: none;
+  }
+}
+
+/* ---------------- hero ----------------
+   When the 3D turntable is live the hero is pinned: taller than the viewport,
+   so the print-out ("prints a colour page as the visitor scrolls") plays out
+   over real scroll travel, like the reference video's locked stage. The
+   .hero-pinned class is added by HeroModel only when the 3D path is active
+   (it is NOT added for reduced-motion / low-power users, who keep the
+   single-viewport hero + photo). */
+.hero {
+  position: relative;
+  min-height: calc(100vh - 68px);
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  padding: 60px 0 40px;
+}
+/* Pinned 3D hero: the stage (copy + turntable) sticks like the category
+   stage, so the first screen always shows the printer — the 3D canvas sits
+   in a fixed-height box, not a 150vh cell. */
+@media (min-width: 861px) {
+  .hero.hero-pinned {
+    height: calc(100vh - 68px + 50vh);
+    min-height: 0;
+    align-items: start;
+    padding-top: 0;
+    overflow: visible; /* overflow:hidden would kill the sticky hero-in */
+  }
+  .hero.hero-pinned .hero-in {
+    /* sticks just under the sticky site header — its natural flow
+       position — so the turntable never drifts while the hero plays */
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    z-index: 1;
+  }
+}
+/* The giant watermark now lives *inside* the sticky hero content (bottom-right,
+   under the 3D column) instead of spanning the whole 150vh pinned section —
+   the old placement slid up under the CTA buttons as the hero scrolled. */
+.hero .giant {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero .giant span {
+  font-size: clamp(96px, 12vw, 210px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line-2);
+  opacity: 0.55;
+  user-select: none;
+  line-height: 0.9;
+}
+/* the watermark now lives inside the sticky hero content, so lift the copy
+   and the 3D model above it (z:0) to keep them readable over the outline */
+.hero-in .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+.hero-in .hero-3d {
+  position: relative;
+  z-index: 1;
+}
+.hero-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 24px;
+  align-items: center;
+}
+.hero-copy h1 {
+  font-size: clamp(42px, 5.6vw, 84px);
+  margin: 18px 0 20px;
+}
+.hero-copy h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.hero-sub {
+  color: var(--ink-2);
+  font-size: 17px;
+  max-width: 520px;
+  margin-bottom: 30px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+/* ---------- hero: 3D model turntable (brief §5 scene 1) ----------
+   The real client model (aura-p6.glb) on a round pedestal, watch-site
+   style. The product photo sits underneath and fades out once the model
+   is ready; it is the permanent view for reduced-motion / low-power users. */
+.hero-3d {
+  position: relative;
+  height: 560px;
+}
+/* No navy card: the 3D printer floats directly on the clean off-white page
+   (The-Watch / Apple product stage). The canvas is transparent (alpha) so the
+   page background shows through; a faint white lift + the 3D contact shadow
+   keep the light model readable against the light background — the box is
+   gone, so the printer reads as a real object hovering, not art in a panel. */
+.hm-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(46% 48% at 50% 47%, rgba(255, 255, 255, 0.65), transparent 70%);
+}
+.hm-still {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+.hm-still img {
+  width: 72%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 30px;
+  background: #fff;
+  /* soft, low-contrast float shadow — the photo hovers like the 3D model */
+  box-shadow: 0 30px 60px -30px rgba(24, 30, 44, 0.35);
+}
+.hm-still-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: opacity 0.9s var(--ease);
+}
+.hm-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transition: opacity 0.9s var(--ease);
+}
+.hm-canvas canvas {
+  display: block;
+}
+/* "prints a colour page as the visitor scrolls" — a printed sheet slides out of
+   the front tray and fills with colour from the top as the hero is scrolled. */
+.hp-page {
+  position: absolute;
+  left: 50%;
+  bottom: 16.5%;
+  z-index: 3;
+  width: 34%;
+  aspect-ratio: 16 / 10;
+  transform: translate(-50%, 46%);
+  transition: opacity 0.7s var(--ease), transform 1.2s var(--ease);
+}
+.hp-page-in {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: #f4f6fa;
+  box-shadow: 0 14px 30px -8px rgba(4, 12, 34, 0.7), inset 0 0 0 3px #fff;
+  overflow: hidden;
+}
+.hp-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  /* a printed landscape page — warm sunset like the reference print */
+  background: linear-gradient(180deg, #f7d9a8 0%, #f0a86b 22%, #e4653f 42%, #9a3f8f 64%, #3a2f6b 82%, #1d2547 100%);
+  box-shadow: 0 6px 14px rgba(120, 40, 90, 0.4);
+}
+.hp-fill::after {
+  /* CMY ink bands the printer lays down along the bottom edge of the print */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--c-cyan), var(--c-magenta), var(--c-yellow));
+}
+@media (max-width: 860px) {
+  .hero-3d {
+    height: 340px;
+  }
+  .hm-still img {
+    width: 80%;
+  }
+  .hp-page {
+    width: 44%;
+    bottom: 18%;
+  }
+}
+@media (max-width: 860px) {
+  .hero {
+    min-height: auto;
+    padding: 40px 0 30px;
+  }
+  .hero-in {
+    grid-template-columns: 1fr;
+  }
+  /* the watermark is now a bottom-right accent — much smaller on mobile so
+     it never competes with the model or the CTA buttons */
+  .hero .giant {
+    right: 0;
+    bottom: 0;
+  }
+  .hero .giant span {
+    font-size: 16vw;
+    opacity: 0.35;
+  }
+}
+
+/* ---------------- trust strip ---------------- */
+.trust {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.trust-item {
+  padding: 34px 26px;
+  border-left: 1px solid var(--line);
+}
+.trust-item:first-child {
+  border-left: 0;
+}
+.trust-item .n {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+.trust-item h4 {
+  font-size: 16.5px;
+  margin-bottom: 6px;
+}
+.trust-item p {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+@media (max-width: 860px) {
+  .trust-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trust-item:nth-child(odd) {
+    border-left: 0;
+  }
+  .trust-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 520px) {
+  .trust-grid {
+    grid-template-columns: 1fr;
+  }
+  .trust-item {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .trust-item:first-child {
+    border-top: 0;
+  }
+}
+
+/* ---------------- category tiles (3D tilt) ---------------- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
+.tile {
+  perspective: 700px;
+  display: block;
+}
+.tile-in {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 30px 28px 26px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+  box-shadow: var(--shadow-card);
+}
+.tile:hover .tile-in {
+  box-shadow: var(--shadow-hover);
+}
+.tile .shine {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(225, 29, 46, 0.09), transparent 42%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.tile:hover .shine {
+  opacity: 1;
+}
+.tile .art {
+  height: 132px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  transform: translateZ(34px);
+}
+.tile h3 {
+  font-size: 21px;
+  transform: translateZ(26px);
+  margin-bottom: 6px;
+}
+.tile p {
+  color: var(--ink-2);
+  font-size: 14px;
+  transform: translateZ(20px);
+}
+.tile .go {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  transform: translateZ(20px);
+}
+
+/* ---------------- product cards ---------------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+/* grid items must be shrinkable, or min-content pushes the whole page wide */
+.cards > * {
+  min-width: 0;
+}
+/* "store aisle" layout (brief §9): Ink & Toner reads like aisles, not a wall.
+   Each subcategory sits under a sticky label that pins under the header as
+   you scroll, then its cards grid below. */
+.aisles .aisle {
+  margin-bottom: 26px;
+}
+.aisles .aisle-label {
+  position: sticky;
+  top: 120px; /* under the sticky site header + the sticky .filters row */
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  margin-bottom: 4px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.aisles .aisle-label span {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.aisles .aisle-label small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+@media (max-width: 1080px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.card {
+  perspective: 640px;
+  min-width: 0;
+}
+.card-in {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.card:hover .card-in {
+  box-shadow: var(--shadow-hover);
+}
+.card .shine {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.9), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.card:hover .shine {
+  opacity: 1;
+}
+.card .art {
+  height: 118px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  transform: translateZ(40px);
+}
+
+/* ---------- product visual stage (brief §5: same angle, shadow, scale) ----------
+   A real cut-out photo and the SVG fallback both sit on the same stage box so
+   every card reads uniformly. */
+.pv {
+  height: 100%;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.pv-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  -webkit-user-drag: none;
+}
+.pv-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* inside a card: fixed box + grounded soft shadow under the object */
+.card .art .pv {
+  height: 104px;
+  width: 104px;
+}
+.card .art .pv-img img {
+  object-fit: contain;
+  padding: 0 4px;
+}
+.card .art .pv::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62%;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 20, 22, 0.16), rgba(20, 20, 22, 0));
+  z-index: 0;
+}
+.card .art .pv > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* on the product page: bigger box, same grounding shadow */
+.ppd-art-in .pv {
+  height: 240px;
+  width: 240px;
+}
+.ppd-art-in .pv::after {
+  content: '';
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 20, 22, 0.18), rgba(20, 20, 22, 0));
+  z-index: 0;
+}
+.ppd-art-in .pv > * {
+  position: relative;
+  z-index: 1;
+}
+.card .tag {
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.card h4 {
+  font-size: 16.5px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  transform: translateZ(28px);
+}
+.card .one {
+  font-size: 13px;
+  color: var(--ink-2);
+  min-height: 36px;
+  margin-bottom: 10px;
+  transform: translateZ(22px);
+}
+.card .fats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  transform: translateZ(22px);
+}
+.card .fats span {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+}
+.card .price-row {
+  margin-top: auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  transform: translateZ(30px);
+}
+.card .mrp {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.card .mrp small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+  display: block;
+  letter-spacing: 0;
+}
+.card .mrp-ask {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.card .wa {
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+  transform: translateZ(34px);
+}
+/* single clear action per card (premium pattern, matches best-sellers):
+   full-width WhatsApp button + a quiet text "details" link beneath it */
+.card .card-wa {
+  margin-top: 14px;
+  transform: translateZ(34px);
+}
+.card .card-details {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+  transition: color 0.3s var(--ease), text-decoration-color 0.3s var(--ease);
+  transform: translateZ(26px);
+}
+.card .card-details span {
+  font-weight: 400;
+}
+.card .card-details:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+.badge-best {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* ---------------- find my printer ---------------- */
+.finder {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 34px;
+  box-shadow: var(--shadow-card);
+}
+.finder-q {
+  margin-bottom: 26px;
+}
+.finder-q .qlabel {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.opt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.opt {
+  border: 1.5px solid var(--line-2);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: all 0.35s var(--ease);
+}
+.opt:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.opt.sel {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.finder-result {
+  margin-top: 8px;
+  display: none;
+}
+.finder-result.show {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+@media (max-width: 860px) {
+  .finder {
+    padding: 22px;
+  }
+  .finder-result.show {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------- ink section (dark) ---------------- */
+.ink-sec {
+  position: relative;
+  overflow: hidden;
+}
+.ink-bottles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  max-width: 560px;
+  margin: 34px auto 0;
+}
+.ink-bottles .bottle {
+  animation: floaty 5s ease-in-out infinite;
+  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, 0.5));
+}
+.ink-bottles .bottle:nth-child(2) {
+  animation-delay: 0.6s;
+}
+.ink-bottles .bottle:nth-child(3) {
+  animation-delay: 1.2s;
+}
+.ink-bottles .bottle:nth-child(4) {
+  animation-delay: 1.8s;
+}
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+@media (max-width: 560px) {
+  .ink-bottles {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 400px;
+  }
+}
+.pour-line {
+  height: 130px;
+  position: relative;
+  overflow: hidden;
+}
+/* the pooled band the four streams drain into — it flows into the
+   ink-finder section below (brief §5: "flow into the next section").
+   Evenly-spaced stops so the CMYK inks *blend* into one smooth pool
+   (no hard-edged colour blocks), with a denser sheen at the top where
+   the streams land and a soft fade at the bottom. */
+.pour-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 80%);
+  height: 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 34%),
+    linear-gradient(
+      90deg,
+      var(--c-cyan) 0%,
+      #5f46a6 24%,
+      var(--c-magenta) 44%,
+      #6b5b3c 62%,
+      var(--c-yellow) 80%,
+      #3a3f45 100%
+    );
+  opacity: 0.3;
+  filter: saturate(1.15) blur(0.5px);
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+}
+/* four falling ink streams, aligned under the four floating bottles
+   (same 560px / 4-col grid, so stream i lands under bottle i). Each is
+   a thin gradient filament that drips down the band and fades into the
+   pool — staggered like the bottles so the pour reads as living ink. */
+.pour-streams {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 80%);
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.pour-streams span {
+  position: relative;
+  width: 3px;
+  margin: 0 auto;
+  align-self: start;
+  height: 84%;
+  border-radius: 3px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    currentColor 12%,
+    currentColor 72%,
+    transparent 100%
+  );
+  opacity: 0.55;
+  animation: pour-drip 2.6s var(--ease) infinite;
+}
+.pour-streams span:nth-child(2) {
+  animation-delay: 0.5s;
+}
+.pour-streams span:nth-child(3) {
+  animation-delay: 1s;
+}
+.pour-streams span:nth-child(4) {
+  animation-delay: 1.5s;
+}
+/* the little ink bead that runs down each stream and disappears into
+   the pool, on the same loop as the drip */
+.pour-streams span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translate(-50%, 0);
+  animation: pour-bead 2.6s var(--ease) infinite;
+}
+.pour-streams span:nth-child(2)::after {
+  animation-delay: 0.5s;
+}
+.pour-streams span:nth-child(3)::after {
+  animation-delay: 1s;
+}
+.pour-streams span:nth-child(4)::after {
+  animation-delay: 1.5s;
+}
+@keyframes pour-drip {
+  0% {
+    transform: scaleY(0.2);
+    transform-origin: top;
+    opacity: 0.2;
+  }
+  45% {
+    transform: scaleY(1);
+    opacity: 0.55;
+  }
+  80% {
+    transform: scaleY(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.25;
+  }
+}
+@keyframes pour-bead {
+  0% {
+    top: 8%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    top: 82%;
+    opacity: 1;
+  }
+  100% {
+    top: 86%;
+    opacity: 0; /* dissolves into the pool */
+  }
+}
+@media (max-width: 560px) {
+  .pour-streams {
+    width: 80%;
+  }
+}
+.ink-finder-box {
+  margin: 44px auto 0;
+  max-width: 560px;
+}
+.ink-finder-box label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+}
+.ink-finder-row {
+  display: flex;
+  gap: 10px;
+}
+.ink-finder-row input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border-radius: 999px;
+  padding: 14px 20px;
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border 0.3s;
+}
+.ink-finder-row input:focus {
+  border-color: var(--c-cyan);
+}
+.ink-finder-row input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+.ink-result {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.ink-result .ir-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+}
+.ink-result .ir-card .nm {
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 4px;
+}
+.ink-result .ir-card .sub {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+.ink-result .ir-card .pr {
+  font-weight: 800;
+  font-size: 17px;
+}
+@media (max-width: 560px) {
+  .ink-result {
+    grid-template-columns: 1fr;
+  }
+  .ink-finder-row {
+    flex-direction: column;
+  }
+  .ink-finder-row .btn {
+    width: 100%;
+  }
+}
+
+/* ---------------- business section ---------------- */
+.biz-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .biz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 26px;
+}
+.stat {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 18px;
+}
+.stat b {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: block;
+}
+.stat span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------------- services ---------------- */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+@media (max-width: 980px) {
+  .svc-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .svc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.svc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 26px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.svc h4 {
+  font-size: 17px;
+}
+.svc p {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  flex: 1;
+}
+.svc .btn {
+  margin-top: 6px;
+}
+
+/* ---------------- visit / map ---------------- */
+.visit-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+@media (max-width: 860px) {
+  .visit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.visit-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 30px;
+  box-shadow: var(--shadow-card);
+}
+.visit-card dl {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px 0;
+  font-size: 14.5px;
+}
+.visit-card dt {
+  color: var(--ink-3);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-top: 3px;
+}
+.visit-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+.map-wrap {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  min-height: 340px;
+  background: var(--bg-soft);
+}
+.map-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  min-height: 340px;
+}
+
+/* ---------------- FAQ ---------------- */
+.faq-list {
+  max-width: 760px;
+}
+.faq-item {
+  border-top: 1px solid var(--line);
+}
+.faq-item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq-q {
+  width: 100%;
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 22px 0;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+}
+.faq-q .plus {
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink-3);
+  transition: transform 0.5s var(--ease);
+  line-height: 1;
+}
+.faq-item.open .faq-q .plus {
+  transform: rotate(45deg);
+}
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s var(--ease);
+}
+.faq-a p {
+  padding: 0 0 24px;
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 620px;
+}
+
+/* ---------------- footer ---------------- */
+.footer {
+  background: var(--dark);
+  color: rgba(255, 255, 255, 0.62);
+  padding: 70px 0 40px;
+  font-size: 14px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 30px;
+  margin-bottom: 50px;
+}
+@media (max-width: 900px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.footer h5 {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 16px;
+}
+.footer a {
+  display: block;
+  padding: 5px 0;
+  transition: color 0.3s;
+}
+.footer a:hover {
+  color: #fff;
+}
+.footer .fbrand {
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.footer-note {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 26px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  line-height: 1.7;
+}
+
+/* ---------------- category / listing pages ---------------- */
+.list-head {
+  padding: 54px 0 26px;
+}
+.list-head h1 {
+  font-size: clamp(34px, 4.4vw, 54px);
+}
+.list-sub {
+  color: var(--ink-2);
+  margin-top: 10px;
+  font-size: 15.5px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 0 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+  position: sticky;
+  top: 68px;
+  background: var(--bg);
+  z-index: 5;
+}
+.filters .chip {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink-2);
+  transition: all 0.3s;
+}
+.filters .chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.filters .chip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.filters select {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink);
+  outline: none;
+}
+/* client-side search box (brief §9 "search" event) — a pill that matches the
+   chips; sits in the filters row before the sort control. */
+.filters .list-search {
+  display: inline-flex;
+}
+.filters .list-search input {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  min-width: 210px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.3s;
+}
+.filters .list-search input::placeholder {
+  color: var(--ink-3);
+}
+.filters .list-search input:focus {
+  border-color: var(--ink);
+}
+.filters .list-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+/* brief §6 filter groups (functions, Wi-Fi, colour/mono, A4/A3, price) */
+.filter-extra {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.filter-group-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-right: 2px;
+}
+.fchip {
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.fchip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.fchip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.count-line {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.list-end {
+  padding: 40px 0 80px;
+}
+
+/* ---------------- product page ---------------- */
+.ppd {
+  padding: 46px 0 40px;
+}
+.breadcrumbs {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 30px;
+}
+.ppd-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: start;
+}
+/* stop grid min-content blowout (e.g. the giant model word) pushing the
+   page wider than the viewport on mobile */
+.ppd-grid > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .ppd-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .ppd-model {
+    width: 100%;
+  }
+}
+.ppd-art {
+  perspective: 900px;
+  position: relative;
+}
+/* The Watch reference (brief §4): huge type behind the object.
+   The giant model number sits behind the art card and peeks out from
+   the top + sides — object in front, type behind. */
+.ppd-model {
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 132%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  line-height: 0.8;
+}
+@media (max-width: 900px) {
+  /* keep the giant model word from pushing the page wider than the viewport */
+  .ppd-model {
+    width: 100%;
+    left: 0;
+    transform: none;
+  }
+}
+.ppd-model span {
+  font-size: clamp(64px, 8.5vw, 140px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line-2);
+  user-select: none;
+}
+.ppd-art-in {
+  position: relative;
+  z-index: 1;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  min-height: 380px;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-card);
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+.ppd-art-in .shine {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(225, 29, 46, 0.08), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.ppd-art-in:hover .shine {
+  opacity: 1;
+}
+.ppd h1 {
+  font-size: clamp(28px, 3.4vw, 44px);
+  margin-bottom: 10px;
+}
+.ppd .benefit {
+  color: var(--ink-2);
+  font-size: 16px;
+  margin-bottom: 22px;
+  max-width: 480px;
+}
+.ppd-price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.ppd-price .v {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.ppd-price .note {
+  font-size: 12px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.ppd-checked {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 24px;
+}
+.ppd-cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+/* Apple reference (brief §4): "short bold lines" — one big feature statement
+   per line, revealed on scroll. Keeps the check icon the brief requires. */
+.feat-story {
+  margin: 30px 0;
+}
+.feat-story .eyebrow {
+  margin-bottom: 14px;
+}
+.feat-line {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.feat-line:first-of-type {
+  border-top: none;
+}
+.feat-n {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+  min-width: 26px;
+}
+.feat-ic {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-card);
+}
+.feat-text {
+  font-size: clamp(19px, 2.2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+@media (max-width: 560px) {
+  .feat-line {
+    grid-template-columns: auto auto 1fr;
+    gap: 12px;
+    padding: 18px 0;
+  }
+  .feat-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+}
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 18px 0 0;
+}
+.spec-table td {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.spec-table td:first-child {
+  color: var(--ink-3);
+  font-weight: 600;
+  width: 38%;
+}
+.spec-table td:last-child {
+  font-weight: 700;
+}
+.sub-block {
+  margin-top: 54px;
+}
+.sub-block h3 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.sub-block .sub-lede {
+  color: var(--ink-2);
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+/* buy bar: fixed on mobile, slides up on desktop once the inline CTA
+   scrolls out of view (Apple reference, brief §4 "price + buy stay on screen") */
+.buybar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  transform: translateY(100%);
+  transition: transform 0.4s var(--ease);
+}
+.buybar.show {
+  transform: translateY(0);
+}
+.buybar .bp {
+  font-weight: 800;
+  font-size: 18px;
+}
+.buybar .bp small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+@media (max-width: 860px) {
+  .buybar.show {
+    display: flex;
+  }
+  body {
+    padding-bottom: 70px;
+  }
+}
+@media (min-width: 861px) {
+  .buybar.show {
+    display: flex;
+  }
+}
+
+/* ---------------- "Take a closer look" story band (Apple reference, brief §4) ---------------- */
+.story {
+  margin-top: 44px;
+  padding: 44px 40px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.story-k {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.story-claim {
+  font-size: clamp(26px, 3.6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.story-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+/* ---------------- services & contact pages ---------------- */
+.contact-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 30px;
+  box-shadow: var(--shadow-card);
+}
+.contact-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 7px;
+}
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  font-family: var(--font);
+  font-size: 15px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 16px;
+  outline: none;
+  background: var(--bg);
+  transition: border 0.3s;
+  resize: vertical;
+}
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: var(--ink);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.contact-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+/* ---------------- reveal on scroll ---------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------- watch-site marquee strip ----------------
+   A slow endless ticker between sections (reference: thewatch.60fps.fr).
+   Pure CSS — ambient motion, not scroll, so it never fights the
+   scroll-scrubbed 3D scenes; pauses for reduced-motion visitors. */
+.marquee {
+  overflow: hidden;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+  user-select: none;
+}
+.marquee-dark {
+  background: var(--ink);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.mq-inner {
+  display: flex;
+  width: max-content;
+  animation: mq-slide 36s linear infinite;
+  will-change: transform;
+}
+.mq-track {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.mq-track span {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding: 0 26px;
+  text-transform: uppercase;
+}
+.mq-track i {
+  font-style: normal;
+  color: var(--accent);
+  font-weight: 800;
+}
+@keyframes mq-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mq-inner {
+    animation: none;
+  }
+}
+
+/* ---------------- category stage (brief §5 scene 4) ----------------
+   A premium 3D "turntable": the active range sits dead-centre in a lit studio,
+   its two neighbours peek in from either side in depth and the far face hides
+   behind. It auto-advances calmly on its own — no pinned scroll-scrub, so it
+   can never desync into an empty "void". A lit plinth + floor make the empty
+   space read as a *stage*, not a gap. Transforms only (no blur/filters). */
+.stage {
+  position: relative;
+  padding: 64px 0 88px;
+  overflow: hidden;
+  /* A "spot light" stage: a bright pool behind the product, then a soft
+     vignette that darkens the edges — so the open space reads as a lit
+     showroom the product stands in, not an empty white gap. */
+  background:
+    radial-gradient(46% 34% at 50% 46%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(120% 100% at 50% 44%, rgba(20, 22, 30, 0) 46%, rgba(20, 22, 30, 0.06) 100%),
+    radial-gradient(120% 96% at 50% 24%, var(--card) 0%, var(--bg) 70%);
+}
+/* a defined studio floor: a soft horizon + a light pool under the products, so
+   the empty space reads as a lit stage (the "spot light" idea), not a void */
+.stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background:
+    radial-gradient(44% 62% at 50% 100%, rgba(20, 22, 30, 0.14), transparent 74%),
+    linear-gradient(180deg, transparent, rgba(20, 22, 30, 0.06));
+  pointer-events: none;
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  top: 58%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(20, 22, 30, 0.11), transparent);
+  pointer-events: none;
+}
+.stage-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.stage-head .lede {
+  margin: 8px 0 0;
+}
+/* base tile used by the reduced-motion static grid (styled further below) */
+.stage-item {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+/* static (reduced-motion) layout: all four in a grid, no rotation */
+.stage-static {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+.stage-static .stage-item {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff 0%, var(--card) 60%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.stage-static .cf-media {
+  height: 150px;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+}
+.stage-static .cf-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stage-static .cf-media svg {
+  width: 96px;
+}
+.stage-static .cf-cap {
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--line);
+}
+.stage-static .cf-cap b {
+  font-size: 18px;
+}
+
+/* ---- scroll-driven 3D category "product stage" (premium coverflow) ----
+   The active range turns big & sharp to the front; its two neighbours recede
+   in depth — angled (rotateY), pushed back (translateZ) and dimmed — with a
+   soft contact shadow on the floor. Transforms only (no blur/filters), so it
+   holds 60fps. The .stage-3d clips the projected neighbours so they can never
+   widen the page. Each tile is a rich, full-bleed card (media + caption) so it
+   reads as a product display, never a hollow box. */
+.stage-3d {
+  position: relative;
+  width: 100%;
+  height: 520px; /* fixed: fits the 420px hero card (≈479px tall) with headroom,
+     so it is never clipped on a short desktop viewport */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden; /* clip the receding side cards so they can't widen the page */
+  margin-top: 4px;
+}
+/* the studio spotlight that lights the products on the plinth */
+.stage-spot {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 560px;
+  height: 560px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(50% 50% at 50% 46%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 68%);
+  pointer-events: none;
+}
+.stage-scene {
+  position: relative;
+  transform-style: preserve-3d;
+  /* perspective is set by JS to match the viewport */
+}
+.stage-body {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+.cf-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(80% 55% at 50% 30%, rgba(255, 255, 255, 0.9), rgba(246, 245, 242, 0) 72%),
+    var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -22px rgba(20, 20, 22, 0.4), 0 2px 6px rgba(20, 20, 22, 0.06);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  /* the turntable "rotates" by moving each tile to its new pose; a smooth
+     transform + opacity transition is what makes each advance feel like a
+     turn rather than a jump (no per-frame scrub, so no desync/void). */
+  transition:
+    transform 0.9s var(--ease),
+    opacity 0.9s var(--ease),
+    border-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.cf-card.is-front {
+  border-color: var(--line-2);
+  box-shadow: 0 34px 70px -26px rgba(20, 20, 22, 0.5), 0 4px 12px rgba(20, 20, 22, 0.08);
+}
+/* Depth cards: the two neighbours recede and read as a lit display shelf, but
+   — like the reference — they still SHOW their product + label, angled back in
+   perspective. Labels are scaled down a touch so the hero stays dominant. */
+.cf-card.is-side {
+  background:
+    radial-gradient(80% 55% at 50% 30%, rgba(240, 241, 246, 0.9), rgba(240, 241, 246, 0) 72%),
+    #f3f4f7;
+  border-color: var(--line);
+}
+.cf-card.is-side .cf-cap b {
+  font-size: 19px;
+}
+.cf-card.is-side .cf-num {
+  opacity: 0.5;
+}
+/* the media region fills most of the tile so the product is the star */
+.cf-media {
+  position: relative;
+  flex: 1.62 1 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px 24px 30px;
+  overflow: hidden;
+}
+/* a display pedestal: soft studio spotlight behind the product + a grounded
+   shadow beneath it, so each item reads as a product on a plinth, not an
+   object floating on a bare white box (the "hollow card" defect). */
+.cf-media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(58% 52% at 50% 38%, rgba(255, 255, 255, 0.95), rgba(238, 237, 232, 0) 74%);
+  pointer-events: none;
+}
+.cf-media::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 62%;
+  height: 22px;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(20, 22, 30, 0.22), transparent 72%);
+  filter: blur(7px);
+  pointer-events: none;
+}
+.cf-media img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+.cf-media svg {
+  position: relative;
+  z-index: 1;
+  width: 66%;
+  height: auto;
+  max-height: 94%;
+  filter: drop-shadow(0 14px 18px rgba(20, 20, 22, 0.18));
+}
+/* a lit display plinth the product stands on: a soft light pool on the tile,
+   a subtle pedestal line, and a grounded contact shadow under the object. */
+.cf-plinth {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 70%;
+  height: 30%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(46% 60% at 50% 88%, rgba(20, 22, 30, 0.16), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* big faint index numeral, top-left */
+.cf-num {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 2;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+/* caption region: name, sub, browse link */
+.cf-cap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 14px 22px 20px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(246, 245, 242, 0), var(--card) 30%);
+}
+.cf-cap b {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cf-cap small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.cf-cap .cf-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.cf-cap .cf-go svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.4s var(--ease);
+}
+.cf-card:hover .cf-cap .cf-go svg {
+  transform: translateX(3px);
+}
+/* the "floor" the stage sits on */
+.stage-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: 48%;
+  height: 40px;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(20, 20, 22, 0.2), transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+/* the control row: ‹ arrows · dots › — the dots also act as jump targets and
+   the arrows step the turntable by one range */
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+.stage-arrow {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease), color 0.4s var(--ease);
+}
+.stage-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.stage-arrow:hover {
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateY(-2px);
+}
+.stage-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.stage-dot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.3;
+  transition: transform 0.5s var(--ease), opacity 0.5s var(--ease), background 0.5s var(--ease);
+}
+.stage-dot.is-active::after {
+  opacity: 1;
+  transform: scale(1.5);
+  background: var(--accent);
+}
+.stage-dot:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- mobile / low-power: a native, swipeable row of rich tiles ---- */
+.stage-swipe {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 4px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.stage-swipe::-webkit-scrollbar {
+  height: 6px;
+}
+.stage-swipe::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 999px;
+}
+.stage-swipe-card {
+  flex: 0 0 80%;
+  max-width: 320px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+.stage-swipe-card .cf-media {
+  flex: 0 0 auto;
+  height: 168px;
+  padding: 18px;
+}
+.stage-swipe-card .cf-media img {
+  height: 100%;
+}
+.stage-swipe-card .cf-media svg {
+  width: 84px;
+}
+.stage-swipe-card .cf-cap {
+  padding: 14px 18px 18px;
+}
+.stage-swipe-card .cf-cap b {
+  font-size: 19px;
+}
+@media (max-width: 860px) {
+  .stage-item b {
+    font-size: 16px;
+  }
+  .stage-static {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- BEST SELLERS: premium product rail (brief §5 scene 5) ----------
+   A clean Apple-style horizontal rail of uniform cards with native scroll-snap
+   (swipe on touch, drag/scroll on desktop), a subtle progress bar and a soft
+   hover lift. No 3D ring — this reads as "product storytelling", not clutter. */
+.bs {
+  position: relative;
+  margin-top: 26px;
+}
+.bs-controls {
+  position: absolute;
+  top: -46px;
+  right: 4px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.bs-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.4s var(--ease), background 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+.bs-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+.bs-arrow:hover:enabled {
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateY(-2px);
+}
+.bs-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.bs-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(252px, 272px);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 6px 4px 26px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bs-rail::-webkit-scrollbar {
+  display: none;
+}
+.bs-card {
+  scroll-snap-align: start;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 0.55s var(--ease), box-shadow 0.55s var(--ease);
+}
+.bs-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+}
+.bs-art {
+  display: grid;
+  place-items: center;
+  height: 190px;
+  background: linear-gradient(180deg, #fbfbf9, #f0f0ec);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden; /* the real cut-out photos are taller than the SVG art —
+                      keep them inside the box so they never spill over the
+                      product name below (the "image cuts the headline" bug) */
+}
+/* contain the photo to the art box — object-fit:contain letterboxes it within
+   154px so even a tall printer cut-out fits cleanly, never overflows. */
+.bs-art .pv {
+  height: 154px;
+  width: auto;
+  max-width: 100%;
+}
+.bs-art .pv-img img,
+.bs-art .pv-svg svg {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.bs-body {
+  padding: 16px 18px 18px;
+}
+.bs-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.bs-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.bs-name a {
+  color: inherit;
+}
+.bs-name a:hover {
+  color: var(--accent);
+}
+.bs-short {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 6px 0 12px;
+  min-height: 2.4em;
+}
+.bs-price {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 14px;
+}
+.bs-price b {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bs-price small {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+/* full-width WhatsApp CTA + a quiet text "details" link beneath it — a single
+   clear action per card (Apple-product feel), no cramped side-by-side buttons */
+.btn-full {
+  width: 100%;
+}
+.bs-wa {
+  margin-top: 2px;
+}
+.bs-details {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+  transition: color 0.3s var(--ease), text-decoration-color 0.3s var(--ease);
+}
+.bs-details span {
+  font-weight: 400;
+}
+.bs-details:hover {
+  color: var(--ink);
+  text-decoration-color: var(--ink);
+}
+.bs-progress {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.bs-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0.14);
+  transform-origin: left;
+  transition: transform 0.15s linear;
+}
+
+/* ---- premium infinite-loop carousel (replaces the scroll-snap rail) ----
+   The track is translated with one rAF loop (autoplay + arrows + drag); the
+   second .bs-set is a clone so the loop never visibly resets. The .bs-view
+   clips the track so it can't widen the page. Cards keep their premium look. */
+.bs-loop .bs-view {
+  overflow: hidden;
+  touch-action: pan-y; /* vertical page scroll stays native; we handle horizontal */
+  cursor: grab;
+}
+.bs-loop .bs-view:active {
+  cursor: grabbing;
+}
+.bs-loop .bs-track {
+  display: flex;
+  will-change: transform;
+}
+.bs-loop .bs-set {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+/* responsive visible-card count: ~5 large desktop → ~4 → ~3 tablet → mobile peek */
+.bs-loop .bs-card {
+  flex: 0 0 280px;
+}
+@media (min-width: 1500px) {
+  .bs-loop .bs-card {
+    flex: 0 0 272px; /* ~5 visible */
+  }
+}
+@media (max-width: 1120px) {
+  .bs-loop .bs-card {
+    flex: 0 0 300px; /* ~3 visible */
+  }
+}
+@media (max-width: 640px) {
+  .bs-loop .bs-card {
+    flex: 0 0 78%; /* one prominent card + a peek of the next */
+  }
+  .bs-loop .bs-set {
+    gap: 12px;
+  }
+}
+/* the second (clone) set is presentation only — never announced to AT */
+.bs-loop .bs-set[aria-hidden="true"] .bs-card,
+.bs-loop .bs-set[aria-hidden="true"] .bs-card * {
+  pointer-events: none;
+}
+/* subtle image zoom on hover (premium, restrained) */
+.bs-loop .bs-card .bs-art .pv-img img {
+  transition: transform 0.6s var(--ease);
+}
+.bs-loop .bs-card:hover .bs-art .pv-img img {
+  transform: scale(1.04);
+}
+/* pagination dots — sync to the active card, click to jump */
+.bs-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 22px;
+}
+.bs-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.bs-dot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  opacity: 0.3;
+  transition: transform 0.4s var(--ease), opacity 0.4s var(--ease), background 0.4s var(--ease);
+}
+.bs-dot.is-active::after {
+  opacity: 1;
+  transform: scale(1.5);
+  background: var(--accent);
+}
+.bs-dot:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .bs-dots {
+    display: none; /* mobile: swipe + arrows are enough */
+  }
+}
+
+/* ---- reduced-motion / low-power: native scroll-snap row (no autoplay) ---- */
+.bs-swipe-rail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 0 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bs-swipe-rail::-webkit-scrollbar {
+  display: none;
+}
+.bs-swipe-rail .bs-card {
+  flex: 0 0 82%;
+  max-width: 320px;
+  scroll-snap-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-rail {
+    scroll-behavior: auto;
+  }
+}
+/* reduced motion: stills instead of live 3D / float (brief §5 motion rules) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================================
+   Persistent 3D printer layer + premium preloader→hero transition (client ask)
+   ----------------------------------------------------------------------------
+   ONE full-viewport WebGL canvas (.printer-stage) holds the real model — the
+   same object shown big & centred while loading, then dollied (camera only)
+   into the measured hero column as the preloader clears. It is a shared element:
+   no second canvas, no GLB reload, no geometry rescale. Stacked (low→high):
+     page content (.hero-3d-slot = measured target) < .pre-type (PIXMA)
+     < .printer-stage (the printer) < .pre-ui (brand / % / bar) < .pre-bg
+   During 'transitioning' the .pre-bg cover fades out and the page reveals; the
+   .printer-stage stays put, now sitting inside the hero column. */
+
+/* the measured hero target that the camera lands the printer on */
+.hero-3d-slot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* the photo fallback now lives in the slot (was .hm-still at .hero-3d level) */
+.hero-3d .hm-still {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease);
+}
+
+/* the single persistent WebGL layer — fixed, transparent. When settled it sits
+   just above the page content but BELOW the sticky header (z60) so the nav
+   always wins on top. While the preloader cover is up (loading / transitioning)
+   it is raised above the off-white cover (z71) + PIXMA type (z72) so the
+   printer is the visible star, with the .pre-ui chrome (z93) on top. */
+.printer-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none; /* the hero's own interactions stay on the page */
+  opacity: 0;
+  transition: opacity 0.7s var(--ease);
+}
+[data-phase='loading'] .printer-stage,
+[data-phase='transitioning'] .printer-stage {
+  z-index: 73;
+}
+.printer-stage.on {
+  opacity: 1;
+}
+.printer-stage canvas {
+  display: block;
+}
+
+/* ---------- 2D preloader chrome (the 3D printer is PrinterStage) ----------
+   Stacking (low→high): page content (.hero-3d-slot target) → .pre-bg (opaque
+   cover, z71) → .pre-type PIXMA (z72, behind the printer) → .printer-stage
+   (z80, the printer) → .pre-ui brand/%/bar (z93, topmost). The cover hides the
+   page while loading, then fades so the page reveals; the printer (z80) shows
+   through the fading cover and stays put, now inside the hero column. */
+/* opaque off-white cover; clears on 'transitioning' so the page is revealed */
+.pre-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 71;
+  background: var(--bg);
+  opacity: 1;
+  transition: opacity 0.9s var(--ease);
+  pointer-events: auto; /* swallow clicks while loading */
+}
+.pre-bg.clear {
+  opacity: 0;
+  pointer-events: none;
+}
+/* oversized "PIXMA" — sits BEHIND the printer (z72 < z80). The printer is
+   opaque in its own pixels, so the type never reads over its body. */
+.pre-type {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+.pre-type span {
+  font-size: clamp(120px, 24vw, 460px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line-2);
+  opacity: 0.5;
+  user-select: none;
+}
+.pre-type.out {
+  opacity: 0;
+}
+/* the UI chrome — brand top-left, status top-right, % + bar bottom-left */
+.pre-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 93;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease);
+}
+.pre-ui.out {
+  opacity: 0;
+}
+.pre-tl {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pre-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.pre-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.pre-brand strong {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.pre-brand small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pre-tr {
+  position: absolute;
+  top: 32px;
+  right: 26px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pre-bl {
+  position: absolute;
+  left: 30px;
+  bottom: 42px;
+}
+/* the "powering up" LED (brief §5 stage 2) — pulses while loading, solid on
+   the transition. Restrained: a small red dot + quiet label. */
+.pre-power {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.pre-power-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.5);
+  animation: pre-power-pulse 1.1s ease-in-out infinite;
+}
+.pre-power-txt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pre-power.on .pre-power-led {
+  animation: none;
+  box-shadow: 0 0 8px 1px rgba(225, 29, 46, 0.6);
+}
+@keyframes pre-power-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    box-shadow: 0 0 0 0 rgba(225, 29, 46, 0.5);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 0 5px rgba(225, 29, 46, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pre-power-led {
+    animation: none;
+    opacity: 1;
+  }
+}
+.pre-prep {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.pre-pct {
+  font-size: clamp(52px, 8vw, 118px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pre-pct i {
+  font-style: normal;
+  font-size: 0.4em;
+  color: var(--ink-3);
+  margin-left: 4px;
+}
+/* thin accent progress bar near the bottom */
+.pre-bar {
+  position: absolute;
+  left: 30px;
+  bottom: 30px;
+  width: min(320px, 42vw);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pre-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.25s var(--ease);
+}
+/* compact preloader chrome on small screens (mobile shows the brand card path
+   — no 3D — but keep the layout tidy and never trap / overflow horizontally) */
+@media (max-width: 860px) {
+  .pre-tr {
+    top: 22px;
+    right: 20px;
+    letter-spacing: 0.24em;
+    font-size: 10px;
+  }
+  .pre-tl {
+    top: 20px;
+    left: 20px;
+  }
+  .pre-bl {
+    left: 22px;
+    bottom: 34px;
+  }
+  .pre-bar {
+    left: 22px;
+    bottom: 22px;
+    width: 56vw;
+  }
+  .pre-type span {
+    -webkit-text-stroke-width: 1px;
+  }
+}

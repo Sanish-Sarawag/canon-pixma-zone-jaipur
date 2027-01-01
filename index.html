@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canon PIXMA Zone Jaipur — Every Canon Printer, Ink & Plotter with MRP</title>
+    <meta
+      name="description"
+      content="Every Canon printer, ink, plotter and photocopier with MRP in Jaipur. See the price, then ask us on WhatsApp. T-74 Raisar Plaza, Indira Bazar, Jaipur."
+    />
+    <meta name="theme-color" content="#f6f5f2" />
+    <!-- Social / canonical defaults (per-route values are managed by Seo.jsx;
+         these are the static fallbacks + the default og:image = G670 hero). -->
+    <meta property="og:site_name" content="Canon PIXMA Zone Jaipur" />
+    <meta property="og:title" content="Canon PIXMA Zone Jaipur — Every Canon Printer, Ink & Plotter with MRP" />
+    <meta
+      property="og:description"
+      content="Every Canon printer, ink, plotter and photocopier with MRP in Jaipur. See the price, then ask us on WhatsApp."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://canonpixma-jaipur.in/Canon-Product-Images-217/01-PIXMA-ink-tank-printers/PIXMA-G670.webp" />
+    <meta name="twitter:card" content="summary" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e11d2e'/%3E%3Crect x='14' y='22' width='36' height='16' rx='4' fill='white'/%3E%3Crect x='18' y='38' width='28' height='14' rx='3' fill='%23fff'/%3E%3Crect x='14' y='12' width='36' height='10' rx='3' fill='%231d1d20'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!--
+      ANALYTICS — one config block; empty values inject nothing (no dead
+      requests, no console noise). Fill in the client's real ids before launch:
+        GA4 measurement id → gaId   (e.g. 'G-ABC123XYZ')
+        Meta Pixel id      → pixelId (e.g. '1234567890')
+      track.js already guards window.gtag / window.fbq being undefined.
+    -->
+    <script>
+      (function () {
+        document.documentElement.setAttribute('data-mode', 'light')
+        document.documentElement.setAttribute('data-ink', 'red')
+        try {
+          localStorage.removeItem('cpz_mode')
+          localStorage.removeItem('cpz_ink')
+        } catch (e) {}
+      })()
+      window.CPZ_CONFIG = { gaId: '', pixelId: '' }
+      ;(function () {
+        var c = window.CPZ_CONFIG || {}
+        window.dataLayer = window.dataLayer || []
+        function gtag() {
+          dataLayer.push(arguments)
+        }
+        // GA4 — only load the tag + config when a real id is present.
+        if (c.gaId && c.gaId.indexOf('XXXX') === -1 && c.gaId.length > 4) {
+          var s = document.createElement('script')
+          s.async = true
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + c.gaId
+          document.head.appendChild(s)
+          gtag('js', new Date())
+          gtag('config', c.gaId, { send_to: c.gaId })
+          window.gtag = gtag
+        }
+        // Meta Pixel — only load the SDK + init when a real id is present.
+        if (c.pixelId && c.pixelId.indexOf('0000000000') === -1 && c.pixelId.length > 4) {
+          !function (f, b, e, v, n, t, s) {
+            ;(f.fbq = function () {
+              f.fbq.arguments ? f.fbq.queue.push(arguments) : f.fbq.queue.unshift(arguments)
+            }),
+              (f.fbq.queue = f.fbq.queue || []).push('init', c.pixelId)
+            ;(b.head.appendChild(t = b.createElement('script')))
+          }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
