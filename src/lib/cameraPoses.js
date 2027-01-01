@@ -45,11 +45,11 @@ export function preloaderPoses(viewW, viewH) {
 }
 
 export function heroPose(viewW, viewH, heroRect) {
-  // Mobile & portrait tablet (≤860px): 3D printer floats cleanly in the
-  // upper-center background of the main hero page, behind the crisp copy.
+  // Mobile & portrait tablet (≤860px): 3D printer floats centered directly
+  // behind the hero copy as an atmospheric background element.
   if (viewW <= 860) {
-    const mW = Math.round(Math.min(viewW * 0.68, viewH * 0.42, 340))
-    return fitCam(viewW, viewH, { mW, u: 0.5, v: 0.34 })
+    const mW = Math.round(Math.min(viewW * 0.88, viewH * 0.5, 420))
+    return fitCam(viewW, viewH, { mW, u: 0.5, v: 0.48 })
   }
   if (heroRect && heroRect.width > 40) {
     const mW = Math.min(heroRect.width * 0.82, heroRect.height * 0.86, 485)
