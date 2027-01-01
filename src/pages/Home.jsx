@@ -206,7 +206,10 @@ export default function Home() {
       <section className="hero" id="hero" ref={heroRef}>
         <div className="container hero-in">
           <div className="hero-copy">
-            <div className="eyebrow">{activeTagline()}</div>
+            <div className="eyebrow hero-eyebrow">
+              <span className="hero-eyebrow-dot" aria-hidden />
+              <span>{activeTagline()}</span>
+            </div>
             <h1>
               Every Canon printer.
               <br />
@@ -216,6 +219,27 @@ export default function Home() {
               Printers, inks, plotters and photocopiers with live MRP. Pick a model and message us on
               WhatsApp — we confirm stock and the final price.
             </p>
+
+            {/* Mobile-only crisp product showcase card (replaces washed-out bg ghost) */}
+            <div className="hero-mobile-card" aria-hidden>
+              <div className="hmc-badge">
+                <span className="hmc-dot" />
+                <span>MAXIFY · PIXMA · imageCLASS</span>
+              </div>
+              <img
+                src="/images/studio/cat-maxify.webp"
+                alt=""
+                width={420}
+                height={420}
+                loading="eager"
+                decoding="async"
+              />
+              <div className="hmc-foot">
+                <span>Live MRP Catalogue</span>
+                <strong>From ₹2,695</strong>
+              </div>
+            </div>
+
             <div className="hero-actions">
               <Link to="/printers" className="btn btn-dark">
                 See all printers
@@ -232,6 +256,11 @@ export default function Home() {
               <span><strong>MRP checked:</strong> {SITE.mrpCheckedNote}</span>
               <i aria-hidden>·</i>
               <span>Inclusive of all taxes</span>
+            </div>
+            <div className="hero-mobile-chips" aria-hidden>
+              <span>Genuine Canon</span>
+              <span>Full Warranty</span>
+              <span>Jaipur Store</span>
             </div>
           </div>
           <div className="hero-stage-col">
