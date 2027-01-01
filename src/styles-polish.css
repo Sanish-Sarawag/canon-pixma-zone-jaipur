@@ -2484,6 +2484,115 @@ main,
 :root[data-mode='dark'] .ink-page-hero {
   background: rgba(11, 12, 16, 0.88);
 }
+/* ============================================================================
+   GLOBAL PERFORMANCE & CROSS-DEVICE SMOOTHNESS
+   Optimized for low-cost Android, iOS Safari (safe-area insets), iPads,
+   MacBooks (Retina DPR), and large desktop displays.
+   ========================================================================= */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Remove heavy CSS blur filters inside scrolling regions for silky 60fps */
+.ink-3d-glow {
+  filter: none;
+  background: radial-gradient(
+    55% 65% at 50% 50%,
+    rgba(0, 184, 225, 0.22) 0%,
+    rgba(238, 0, 132, 0.16) 42%,
+    rgba(255, 212, 0, 0.1) 66%,
+    transparent 82%
+  );
+}
+.ink-bottle-bar,
+.ink-finder-box {
+  backdrop-filter: none;
+  background: rgba(255, 255, 255, 0.065);
+}
+.biz-float-tag {
+  backdrop-filter: none;
+  background: rgba(19, 19, 21, 0.88);
+}
+
+/* Prevent iOS Safari forced zoom when tapping form inputs */
+@media (max-width: 768px) {
+  .ink-finder-row input,
+  .contact-form input,
+  .contact-form textarea,
+  .filters .list-search input {
+    font-size: 16px;
+  }
+}
+
+/* iOS safe-area insets (notch / Dynamic Island / home indicator) */
+.header {
+  padding-top: env(safe-area-inset-top);
+}
+.wa-float {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+.pre-ui {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.footer {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Extra-small Android phones (320px–360px) */
+@media (max-width: 360px) {
+  .container {
+    width: calc(100% - 24px);
+  }
+  .hero-copy h1 {
+    font-size: 31px;
+  }
+  .brand-line {
+    font-size: 12px;
+  }
+  .hero-actions .btn {
+    padding: 12px 16px;
+    font-size: 13.5px;
+  }
+  .biz-specs {
+    grid-template-columns: 1fr;
+  }
+  .ibb-pill {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+/* MacBook & widescreen balance (1280px–1920px+) */
+@media (min-width: 1500px) {
+  .container {
+    width: min(1320px, calc(100% - 64px));
+  }
+}
+
+/* Use lightweight transform hints on animated UI */
+.mq-inner,
+.tile-in,
+.card-in,
+.bs-track,
+.cf-card {
+  will-change: transform;
+}
+
 @media (max-width: 860px) {
   .site-bg-pixma span {
     font-size: clamp(92px, 28vw, 220px);

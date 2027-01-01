@@ -51,7 +51,7 @@ export default function App() {
   // there is NO overlay: advance the phase right here so the header/hero
   // reveal (the CSS keys off data-phase) and the shared-element dolly still
   // plays if the 3D layer is mounted.
-  const cinematic = exp.cinematic
+  const cinematic = exp.cinematic && !exp.hasCompletedOnce && pathname === '/'
   useEffect(() => {
     if (cinematic) return // the <Preloader/> overlay owns this flow
     setPhase('transitioning')
@@ -97,7 +97,7 @@ export default function App() {
       {pathname === '/' && exp.use3d && <PrinterStage />}
       {/* 2D preloader chrome — first-visit cinematic only (exp.cinematic).
           Self-manages its lifecycle from the store; unmounts on complete/fallback. */}
-      {exp.cinematic && phase !== 'complete' && phase !== 'fallback' && <Preloader />}
+      {cinematic && phase !== 'complete' && phase !== 'fallback' && <Preloader />}
       {toast && (
         <div className="theme-toast" role="status" aria-live="polite">
           <span className="theme-toast-dot" aria-hidden />

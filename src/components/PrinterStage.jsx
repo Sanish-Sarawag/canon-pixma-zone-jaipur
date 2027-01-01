@@ -399,6 +399,7 @@ export default function PrinterStage() {
     <div className={`printer-stage${on ? ' on' : ''}`} aria-hidden>
       <Canvas
         style={{ pointerEvents: 'none' }}
+        frameloop={on ? 'always' : 'demand'}
         camera={{ position: [0, 0, 8.2], fov: 30 }}
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -417,7 +418,7 @@ export default function PrinterStage() {
             <directionalLight position={[0, 5, -5]} intensity={0.5} color="#ffffff" />
             <SweepLight />
             <CameraRig mix={mix} />
-            <ContactShadows position={[0, BASE_Y + 0.02, 0]} scale={9} far={3} blur={3} opacity={0.38} color="#20242e" />
+            <ContactShadows position={[0, BASE_Y + 0.02, 0]} scale={9} far={3} blur={2.6} opacity={0.36} color="#20242e" frames={1} resolution={256} />
             <Loader />
           </Suspense>
         </SceneErrorBoundary>

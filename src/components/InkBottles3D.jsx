@@ -467,9 +467,11 @@ function BottleScene({ selectedKey, onSelect }) {
         position={[0, -1.65, 0]}
         scale={9.5}
         far={3.5}
-        blur={2.8}
+        blur={2.6}
         opacity={0.55}
         color="#000000"
+        frames={1}
+        resolution={256}
       />
     </>
   )
@@ -501,7 +503,11 @@ function FallbackBottles() {
 }
 
 export default function InkBottles3D({ selectedKey, onSelect }) {
+  const wrapRef = useRef(null)
   const [webgl, setWebgl] = useState(false)
+  const [near, setNear] = useState(false)
+  const [inView, setInView] = useState(false)
+  const isCoarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
   useEffect(() => {
     setWebgl(canUseWebGL())
@@ -510,30 +516,58 @@ export default function InkBottles3D({ selectedKey, onSelect }) {
     }
   }, [])
 
+  // Only mount & tick the 3D ink bottles canvas when near/inside the viewport
+  // so hero scrolling stays locked at 60fps on low-cost Android, iOS & MacBook.
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || !webgl) return
+    const ioNear = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setNear(true)
+      },
+      { rootMargin: '420px 0px' }
+    )
+    const ioVis = new IntersectionObserver(
+      ([e]) => setInView(e.isIntersecting),
+      { threshold: 0.05 }
+    )
+    ioNear.observe(el)
+    ioVis.observe(el)
+    return () => {
+      ioNear.disconnect()
+      ioVis.disconnect()
+    }
+  }, [webgl])
+
   if (!webgl) {
     return <FallbackBottles />
   }
 
   return (
-    <div className="ink-3d-stage" role="region" aria-label="Interactive 3D CMYK ink bottles">
+    <div ref={wrapRef} className="ink-3d-stage" role="region" aria-label="Interactive 3D CMYK ink bottles">
       <div className="ink-3d-canvas-wrap">
         <div className="ink-3d-glow" aria-hidden />
-        <BottleErrorBoundary fallback={<FallbackBottles />}>
-          <Canvas
-            camera={{ position: [0, 0.2, 6.45], fov: 35 }}
-            dpr={[1, 1.5]}
-            gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-            onCreated={({ gl }) => {
-              gl.toneMapping = THREE.ACESFilmicToneMapping
-              gl.toneMappingExposure = 1.08
-              gl.setClearColor(0x000000, 0)
-            }}
-          >
-            <Suspense fallback={null}>
-              <BottleScene selectedKey={selectedKey} onSelect={onSelect} />
-            </Suspense>
-          </Canvas>
-        </BottleErrorBoundary>
+        {near ? (
+          <BottleErrorBoundary fallback={<FallbackBottles />}>
+            <Canvas
+              frameloop={inView ? 'always' : 'demand'}
+              camera={{ position: [0, 0.2, 6.45], fov: 35 }}
+              dpr={isCoarse ? [1, 1.25] : [1, 1.5]}
+              gl={{ antialias: !isCoarse, alpha: true, powerPreference: 'high-performance' }}
+              onCreated={({ gl }) => {
+                gl.toneMapping = THREE.ACESFilmicToneMapping
+                gl.toneMappingExposure = 1.08
+                gl.setClearColor(0x000000, 0)
+              }}
+            >
+              <Suspense fallback={null}>
+                <BottleScene selectedKey={selectedKey} onSelect={onSelect} />
+              </Suspense>
+            </Canvas>
+          </BottleErrorBoundary>
+        ) : (
+          <FallbackBottles />
+        )}
       </div>
       <div className="ink-3d-hint" aria-hidden>
         Click any bottle to theme the whole website

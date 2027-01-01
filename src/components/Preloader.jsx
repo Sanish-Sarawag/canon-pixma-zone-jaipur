@@ -11,7 +11,8 @@ import { exp, setPhase, usePhase } from '../lib/experience'
 // CMYK calibration dots, stage-by-stage status labels, and 00 → 100% readout.
 // ---------------------------------------------------------------------------
 
-const MIN_DURATION = 3000 // full 3s cinematic pacing before transition begins
+const MIN_DURATION = 3000 // full 3s cinematic pacing on 3D desktop
+const LITE_DURATION = 2200 // crisp, snappy pacing on mobile / low-power devices
 const HARD_CAP = 4600 // safety fallback if the GLB stalls on a slow connection
 const DOLLY = 1450 // ms for camera dolly + settle, then complete
 
@@ -43,7 +44,8 @@ export default function Preloader() {
   const ringRef = useRef()
 
   const cinematic = exp.use3d && exp.initial
-  const duration = Math.max(MIN_DURATION, preWait || 0)
+  const baseDur = exp.use3d ? MIN_DURATION : LITE_DURATION
+  const duration = Math.max(baseDur, preWait || 0)
 
   // Drive %, fill-type clip, bar width, calibration dots & stage copy over
   // the full 3s window via rAF (zero React re-renders per tick).
@@ -58,10 +60,10 @@ export default function Preloader() {
       // Mirror the normalized preloader timeline so PrinterStage reveals
       // the 3D model on cue (Act 2) rather than popping in at frame zero.
       exp.preP = timeFrac
-      // Time-paced curve reaches 100% smoothly at the end of the 3s window;
-      // if the real GLB hasn't finished yet, hold just below 96% until ready.
+      // Time-paced curve reaches 100% smoothly at the end of the window;
+      // on non-3D devices (mobile / low-power) don't wait on GLB loading.
       const timePct = easeOutCubic(timeFrac) * 100
-      const real = Math.round(exp.progress)
+      const real = exp.use3d ? Math.round(exp.progress) : 100
       const capByLoad = real >= 100 ? 100 : Math.min(95, Math.max(real + 15, timePct))
       const target = Math.min(timePct, capByLoad)
 
@@ -105,7 +107,8 @@ export default function Preloader() {
 
     const poll = () => {
       const elapsed = performance.now() - t0
-      const ready = elapsed >= duration && exp.progress >= 100
+      const loadDone = !exp.use3d || exp.progress >= 100
+      const ready = elapsed >= duration && loadDone
       const stalled = elapsed >= cap
       if (ready || stalled) return go()
       raf = requestAnimationFrame(poll)
