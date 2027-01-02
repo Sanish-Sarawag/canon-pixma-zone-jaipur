@@ -12,15 +12,13 @@ import CanonLogo from './CanonLogo'
 // CMYK calibration dots, stage-by-stage status labels, and 00 → 100% readout.
 // ---------------------------------------------------------------------------
 
-// Preloader stays visible strictly until the website finishes loading:
-//   • window 'load' (DOM, CSS, scripts, eager images)
-//   • document.fonts.ready (self-hosted Manrope fonts)
-//   • 3D printer model load (on 3D-capable desktop home)
-// No artificial multi-second wait — dismisses right after reaching 100%, with
-// a 280ms minimum anti-flash floor and an 8s safety cap for stuck requests.
-const MIN_VISIBLE = 280
-const HARD_CAP = 8000
-const DOLLY = 450
+// Exact 2.0s preloader total: 1.6s smooth 00 → 100% sweep + 0.4s exit dolly.
+const SWEEP_MS = 1600
+const DOLLY = 400
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3)
+}
 
 function stageLabel(p, transitioning) {
   if (transitioning) return 'Entering showroom'
@@ -41,80 +39,29 @@ export default function Preloader() {
 
   const cinematic = exp.use3d && exp.initial
 
-  // Track real load progress & dismiss the instant everything is ready.
+  // Fixed 2.0s total (1600ms sweep + 400ms exit transition) on every device.
   useEffect(() => {
     const t0 = performance.now()
-    let lastT = t0
     let raf = 0
-    let shown = 0
     let lastPct = -1
     let lastStage = ''
     let fired = false
     let doneTimer = 0
-    let finishTimer = 0
-
-    let docLoaded = document.readyState === 'complete'
-    let fontsReady = !(document.fonts && document.fonts.ready)
-
-    const onWinLoad = () => {
-      docLoaded = true
-    }
-    if (!docLoaded) {
-      window.addEventListener('load', onWinLoad, { once: true })
-    }
-    if (!fontsReady) {
-      document.fonts.ready.then(
-        () => {
-          fontsReady = true
-        },
-        () => {
-          fontsReady = true
-        }
-      )
-    }
 
     const go = () => {
       if (fired) return
       fired = true
+      cancelAnimationFrame(raf)
       setPhase('transitioning')
       doneTimer = setTimeout(() => setPhase('complete'), DOLLY)
     }
 
     const tick = (now) => {
       const elapsed = now - t0
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000))
-      lastT = now
-
-      const modelPct = exp.use3d ? Math.max(0, Math.min(100, exp.progress)) : 100
-      const modelReady = !exp.use3d || modelPct >= 100
-      const allReady = docLoaded && fontsReady && modelReady
-
-      // Weighted real progress (never hits 100% until all real assets load)
-      let realPct
-      if (allReady) {
-        realPct = 100
-      } else if (exp.use3d) {
-        realPct =
-          (docLoaded ? 35 : Math.min(28, (elapsed / 900) * 28)) +
-          (fontsReady ? 20 : Math.min(14, (elapsed / 700) * 14)) +
-          (modelPct / 100) * 45
-        realPct = Math.min(96, realPct)
-      } else {
-        realPct =
-          (docLoaded ? 70 : Math.min(60, (elapsed / 900) * 60)) +
-          (fontsReady ? 30 : Math.min(24, (elapsed / 700) * 24))
-        realPct = Math.min(96, realPct)
-      }
-
-      exp.preP = Math.min(1, realPct / 100)
-
-      // Smooth delta-normalized ease (crisp at 30–120Hz)
-      const alpha = 1 - Math.exp(-dt * (allReady ? 18 : 10))
-      shown += (realPct - shown) * alpha
-      if (allReady && shown > 98.5) shown = 100
-
-      const smoothP = Math.min(100, Math.max(0, shown))
+      const frac = Math.min(1, elapsed / SWEEP_MS)
+      const smoothP = easeOutCubic(frac) * 100
       const p = Math.round(smoothP)
+      exp.preP = frac
 
       if (barRef.current) barRef.current.style.transform = `scaleX(${(smoothP / 100).toFixed(4)})`
       if (fillTypeRef.current) fillTypeRef.current.style.clipPath = `inset(0 ${(100 - smoothP).toFixed(2)}% 0 0)`
@@ -134,26 +81,20 @@ export default function Preloader() {
         if (statusRef.current) statusRef.current.textContent = st
       }
 
-      if (!fired && allReady && elapsed >= MIN_VISIBLE && smoothP >= 99.5) {
-        finishTimer = setTimeout(go, 60)
-      } else if (!fired && elapsed >= HARD_CAP) {
+      if (frac >= 1) {
         go()
+        return
       }
-
-      if (!fired) {
-        raf = requestAnimationFrame(tick)
-      }
+      raf = requestAnimationFrame(tick)
     }
 
     raf = requestAnimationFrame(tick)
-    const capTimer = setTimeout(go, HARD_CAP)
+    const capTimer = setTimeout(go, SWEEP_MS + 40)
 
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(capTimer)
       clearTimeout(doneTimer)
-      clearTimeout(finishTimer)
-      window.removeEventListener('load', onWinLoad)
     }
   }, [cinematic])
 

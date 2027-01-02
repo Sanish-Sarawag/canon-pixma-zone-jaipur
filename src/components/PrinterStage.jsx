@@ -319,7 +319,7 @@ function usePhaseTweens(mix, phase) {
       o.hero = 0
       tween(o, { enter: 1 }, { delay: 0, duration: 0.55, ease: easeOut3 })
     } else if (phase === 'transitioning') {
-      tween(o, { enter: 1, hero: 1 }, { duration: 0.45, ease: easeInOut3 })
+      tween(o, { enter: 1, hero: 1 }, { duration: 0.4, ease: easeInOut3 })
     } else if (phase === 'complete') {
       tween(o, { enter: 1, hero: 1 }, { duration: 0.3, ease: easeOut2 })
     }
