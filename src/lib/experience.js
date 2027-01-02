@@ -47,8 +47,9 @@ export const exp = {
 
 if (typeof window !== 'undefined') {
   exp.use3d = canAnimate3D() && webglOK()
-  // Allow opting back into the preloader explicitly via ?force3d=1 only
-  exp.cinematic = new URLSearchParams(location.search).has('force3d')
+  // Run the preloader on every fresh load of "/" (unless reduced-motion is set)
+  // and dismiss it as soon as the website itself finishes loading.
+  exp.cinematic = shouldPlayPreloader()
   if (exp.cinematic) {
     exp.phase = 'loading'
     exp.initial = true

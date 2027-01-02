@@ -317,13 +317,11 @@ function usePhaseTweens(mix, phase) {
     if (phase === 'loading') {
       o.enter = 0
       o.hero = 0
-      // Act 2 cue: hold distant pose during the typographic opening beat
-      // (0–0.65s), then glide smoothly into the centre showcase pose.
-      tween(o, { enter: 1 }, { delay: 0.6, duration: 1.55, ease: easeOut3 })
+      tween(o, { enter: 1 }, { delay: 0, duration: 0.55, ease: easeOut3 })
     } else if (phase === 'transitioning') {
-      tween(o, { enter: 1, hero: 1 }, { duration: 1.15, ease: easeInOut3 })
+      tween(o, { enter: 1, hero: 1 }, { duration: 0.45, ease: easeInOut3 })
     } else if (phase === 'complete') {
-      tween(o, { enter: 1, hero: 1 }, { duration: 0.45, ease: easeOut2 })
+      tween(o, { enter: 1, hero: 1 }, { duration: 0.3, ease: easeOut2 })
     }
   }, [phase, mix])
 }
@@ -367,19 +365,7 @@ export default function PrinterStage() {
         return
       }
       if (phase === 'loading') {
-        // Choreographed opening beat: keep the 3D printer hidden while the
-        // preloader typography & crop marks establish (~0.66s), then fade it
-        // smoothly in right on cue with the camera dolly.
-        const waitMs = 660
-        const check = () => {
-          if (exp.preP >= 0.22 || exp.phase !== 'loading') {
-            setOn(true)
-          } else {
-            revealTimer = setTimeout(check, 60)
-          }
-        }
-        clearTimeout(revealTimer)
-        revealTimer = setTimeout(check, Math.max(0, waitMs - Math.round(exp.preP * 3000)))
+        setOn(true)
         return
       }
       if (phase === 'transitioning') {

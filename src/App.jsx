@@ -125,11 +125,17 @@ export default function App() {
           (~218 KB gz) and the GLB never compete with the first screen; the
           hero's still photo is shown in the meantime. */}
       {pathname === '/' && exp.use3d && !isMobileView && (
-        <DeferAfterPaint timeout={500}>
+        cinematic ? (
           <Suspense fallback={null}>
             <PrinterStage />
           </Suspense>
-        </DeferAfterPaint>
+        ) : (
+          <DeferAfterPaint timeout={500}>
+            <Suspense fallback={null}>
+              <PrinterStage />
+            </Suspense>
+          </DeferAfterPaint>
+        )
       )}
       {/* 2D preloader chrome — first-visit cinematic only (exp.cinematic).
           Self-manages its lifecycle from the store; unmounts on complete/fallback. */}
