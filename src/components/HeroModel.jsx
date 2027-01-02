@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { exp, usePhase } from '../lib/experience'
-import { ScrollTrigger } from '../lib/motion'
 
 /**
  * The hero printer slot + its fallback.
@@ -44,9 +43,11 @@ export const BASE_Y = -1.17
 // Crisp studio fallback photograph (replaces the old cartoon placeholder).
 export const STILL = '/images/studio/cat-maxify.webp'
 
-export default function HeroModel({ scrollP = 0 }) {
+export default function HeroModel() {
   const phase = usePhase()
   const wrapRef = useRef()
+  const pageRef = useRef()
+  const fillRef = useRef()
 
   // The 3D printer fills the slot when the layer is available and we haven't
   // fallen back to a photo.
@@ -62,23 +63,38 @@ export default function HeroModel({ scrollP = 0 }) {
 
   // When the 3D turntable is live, pin the hero taller than the viewport so the
   // "prints a colour page as you scroll" beat plays out over real scroll travel
-  // (the reference video's locked-stage feel). Refresh ScrollTrigger so the
-  // home hero's scrub ranges track the new height.
+  // (the reference video's locked-stage feel). The camera + PrintCycle read the
+  // hero rect live every frame, so nothing else needs to be re-measured here.
   useEffect(() => {
     if (!live3d) return
     const hero = document.getElementById('hero')
     hero?.classList.add('hero-pinned')
-    const r = requestAnimationFrame(() => ScrollTrigger?.refresh())
     return () => {
-      cancelAnimationFrame(r)
       hero?.classList.remove('hero-pinned')
-      ScrollTrigger?.refresh()
     }
   }, [live3d])
 
-  // "Prints a colour page as the visitor scrolls" — in the non-3D path a 2D
-  // sheet slides out of the photo's front tray.
-  const printP = live3d ? 1 : scrollP
+  // "Prints a colour page as the visitor scrolls" — in the non-3D path (still
+  // photo: reduced-motion / low-power / no WebGL) a 2D sheet slides out of the
+  // photo's front tray. Driven directly from exp.heroScrollP on a cheap rAF
+  // ticker (only while it is in view and actually changing) so scrolling never
+  // re-renders React. In the live 3D path the model's own Print cycle plays.
+  useEffect(() => {
+    if (live3d) return
+    let raf = 0
+    let last = -1
+    const tick = () => {
+      const p = exp.heroScrollP
+      if (Math.abs(p - last) > 0.002) {
+        last = p
+        if (pageRef.current) pageRef.current.style.opacity = p > 0.04 ? '1' : '0'
+        if (fillRef.current) fillRef.current.style.height = `${Math.round(p * 100)}%`
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [live3d])
 
   return (
     <div className={`hero-3d${live3d ? ' live' : ''}`} ref={wrapRef}>
@@ -88,9 +104,9 @@ export default function HeroModel({ scrollP = 0 }) {
           <img src={STILL} alt="Canon MAXIFY MFP" width={560} height={560} loading="eager" draggable={false} />
         </div>
         {!live3d && (
-          <div className="hp-page" aria-hidden style={{ opacity: printP > 0.04 ? 1 : 0 }}>
+          <div className="hp-page" aria-hidden ref={pageRef} style={{ opacity: 0 }}>
             <div className="hp-page-in">
-              <div className="hp-fill" style={{ height: `${Math.round(printP * 100)}%` }} />
+              <div className="hp-fill" ref={fillRef} style={{ height: '0%' }} />
             </div>
           </div>
         )}

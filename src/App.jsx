@@ -8,6 +8,7 @@ import WaFloat from './components/WaFloat'
 import ScrollTop from './components/ScrollTop'
 import Home from './pages/Home'
 import Preloader from './components/Preloader'
+import { DeferAfterPaint } from './components/Defer'
 import { exp, usePhase, setPhase } from './lib/experience'
 import { useTheme } from './lib/theme'
 
@@ -119,11 +120,16 @@ export default function App() {
       <Footer />
       <ScrollTop />
       <WaFloat />
-      {/* The one persistent 3D printer layer — lazy-loaded on desktop home only */}
+      {/* The one persistent 3D printer layer — lazy-loaded on desktop home only.
+          Deferred until the page has painted its first frame so the 3D chunk
+          (~218 KB gz) and the GLB never compete with the first screen; the
+          hero's still photo is shown in the meantime. */}
       {pathname === '/' && exp.use3d && !isMobileView && (
-        <Suspense fallback={null}>
-          <PrinterStage />
-        </Suspense>
+        <DeferAfterPaint timeout={500}>
+          <Suspense fallback={null}>
+            <PrinterStage />
+          </Suspense>
+        </DeferAfterPaint>
       )}
       {/* 2D preloader chrome — first-visit cinematic only (exp.cinematic).
           Self-manages its lifecycle from the store; unmounts on complete/fallback. */}

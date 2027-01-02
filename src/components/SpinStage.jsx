@@ -60,6 +60,7 @@ function Carousel() {
   const containerRef = useRef()
   const trackRef = useRef()
   const dotsRef = useRef()
+  const wakeRef = useRef(null)
 
   const syncPlaying = () => {
     playingRef.current =
@@ -68,6 +69,7 @@ function Carousel() {
       !dragRef.current &&
       document.visibilityState === 'visible' &&
       performance.now() >= pausedUntilRef.current
+    if (playingRef.current) wakeRef.current?.()
   }
 
   const measure = () => {
@@ -111,9 +113,11 @@ function Carousel() {
 
     let raf = 0
     let lastT = performance.now()
+    let awake = false
     const loop = (t) => {
       const dt = Math.min((t - lastT) / 1000, 0.1)
       lastT = t
+      let moving = false
       if (snapRef.current != null) {
         const d = snapRef.current - offRef.current
         offRef.current += d * Math.min(1, dt * 8.5)
@@ -122,29 +126,52 @@ function Carousel() {
           snapRef.current = null
           rebase()
         }
+        moving = true
       } else if (playingRef.current && !dragRef.current) {
         offRef.current += dt / 3.4
+        moving = true
       }
       if (snapRef.current == null && !dragRef.current) rebase()
-      apply()
+      if (moving) apply()
+      // Idle when off-screen / paused / not snapping — no wasted rAF work or
+      // style rewrites while the visitor is reading another section.
+      if (moving || dragRef.current) {
+        raf = requestAnimationFrame(loop)
+      } else {
+        raf = 0
+        awake = false
+      }
+    }
+    const wake = () => {
+      if (awake) return
+      awake = true
+      lastT = performance.now()
       raf = requestAnimationFrame(loop)
     }
-    raf = requestAnimationFrame(loop)
+    // Expose wake to the other effects via a ref on the closure owner.
+    wakeRef.current = wake
+    apply()
+    wake()
 
     const io = new IntersectionObserver(
       ([e]) => {
         inViewRef.current = e.isIntersecting
         syncPlaying()
+        if (inViewRef.current) wake()
       },
       { threshold: 0.15 }
     )
     io.observe(container)
-    const onVis = () => syncPlaying()
+    const onVis = () => {
+      syncPlaying()
+      if (document.visibilityState === 'visible' && inViewRef.current) wake()
+    }
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('resize', measure)
 
     return () => {
       cancelAnimationFrame(raf)
+      wakeRef.current = null
       clearTimeout(resumeTimerRef.current)
       io.disconnect()
       document.removeEventListener('visibilitychange', onVis)
@@ -231,6 +258,7 @@ function Carousel() {
       if (Math.abs(target - offRef.current) > N * 0.5) target += target < offRef.current ? N : -N
       snapRef.current = target
       pauseBriefly(2800)
+      wakeRef.current?.()
     }
 
     track.addEventListener('pointerdown', down)
@@ -249,6 +277,7 @@ function Carousel() {
     measure()
     snapRef.current = N + i
     pauseBriefly(3200)
+    wakeRef.current?.()
   }
 
   return (

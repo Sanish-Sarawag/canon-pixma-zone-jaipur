@@ -147,10 +147,12 @@ function AutoRotatingPrinter({ onLoaded, onFail }) {
     smoothScrollRef.current += (s - smoothScrollRef.current) * Math.min(1, dt * 7)
     const sp = smoothScrollRef.current
 
-    // Start showroom auto-rotate once the hero is revealed so users always
-    // meet the printer at its hero front-3/4 angle (screen, tanks & tray).
+    // Hold the flattering front-3/4 (same angle as the desktop hero, matching
+    // the reference video) with a slow sway — a free 360° turntable turns the
+    // plain rear of the MFP to the viewer and hides the print cycle (paper)
+    // for half the loop. The sway keeps the screen, tanks & tray in view.
     if (exp.phase !== 'loading') {
-      spinRef.current.rotation.y += dt * 0.28
+      spinRef.current.rotation.y = -0.44 + Math.sin(t * 0.32) * 0.4
     }
 
     // Gentle hover + scroll-linked elevation, tilt, and subtle zoom
@@ -194,7 +196,7 @@ class MobileErrorBoundary extends Component {
   }
 }
 
-export default function MobileHero3D({ scrollP = 0 }) {
+export default function MobileHero3D() {
   const wrapRef = useRef()
   const [webglOk, setWebglOk] = useState(() => canRunWebGL())
   const [loaded, setLoaded] = useState(false)
@@ -203,16 +205,20 @@ export default function MobileHero3D({ scrollP = 0 }) {
   useEffect(() => {
     const el = wrapRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
+    let intersecting = true
+    const sync = () => setInView(intersecting && document.visibilityState === 'visible')
     const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting && document.visibilityState === 'visible'),
+      ([entry]) => {
+        intersecting = entry.isIntersecting
+        sync()
+      },
       { threshold: 0.05 }
     )
     io.observe(el)
-    const onVis = () => setInView(document.visibilityState === 'visible')
-    document.addEventListener('visibilitychange', onVis)
+    document.addEventListener('visibilitychange', sync)
     return () => {
       io.disconnect()
-      document.removeEventListener('visibilitychange', onVis)
+      document.removeEventListener('visibilitychange', sync)
     }
   }, [])
 
@@ -224,7 +230,6 @@ export default function MobileHero3D({ scrollP = 0 }) {
       ref={wrapRef}
       aria-label="Canon MAXIFY GX7070 3D printer model"
       data-loaded={loaded ? 'true' : 'false'}
-      data-scroll={scrollP.toFixed(2)}
     >
       {/* Crisp studio photo fades out once the live 3D GLB is ready */}
       <img

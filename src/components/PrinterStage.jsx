@@ -2,7 +2,7 @@ import { Component, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
-import { gsap } from '../lib/motion'
+import { tween, easeOut2, easeOut3, easeInOut3 } from '../lib/motion'
 import { exp, setFallback, usePhase } from '../lib/experience'
 import { loadModel } from '../lib/loadPrinterModel'
 import { NATIVE, TARGET_W, TARGET_CY, BASE_Y, PRINT_CLIP } from './HeroModel'
@@ -10,7 +10,7 @@ import { preloaderPoses, heroPose } from '../lib/cameraPoses'
 
 // ---------------------------------------------------------------------------
 // The ONE persistent 3D printer. A fixed, full-viewport, transparent WebGL
-// layer. The model loads ONCE (brotli GLB, parsed by a GLTFLoader) and is
+// layer. The model loads ONCE (gzipped GLB, parsed by a GLTFLoader) and is
 // never re-scaled, re-parented or reloaded — the preloader→hero shared-element
 // transition is driven entirely through the CAMERA (position / look-target),
 // so the printer stays one
@@ -179,6 +179,7 @@ function CameraRig({ mix }) {
   const spin = useRef()
   const tilt = useRef({ x: 0, y: 0 })
   const look = useRef(new THREE.Vector3(0, TARGET_CY, 0))
+  const rectRef = useRef(null)
 
   // global cursor tilt — the layer is full-viewport, so listen on window
   useEffect(() => {
@@ -188,6 +189,36 @@ function CameraRig({ mix }) {
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
+  }, [])
+
+  // Measure the hero slot rect OUTSIDE the render loop. Reading
+  // getBoundingClientRect() inside useFrame forces a synchronous layout every
+  // frame (a big scroll-jank source). The slot is sticky, so its rect only
+  // changes on scroll / resize — re-measure on those, throttled to one rAF.
+  // The hero parallax also keeps easing the slot for a short settle window
+  // after the last scroll event, so keep re-measuring through that window only
+  // (zero layout reads once the page is at rest).
+  useEffect(() => {
+    let raf = 0
+    let settleUntil = 0
+    const read = () => {
+      raf = 0
+      const slot = document.querySelector('.hero-3d-slot')
+      rectRef.current = slot ? slot.getBoundingClientRect() : null
+      if (performance.now() < settleUntil) raf = requestAnimationFrame(read)
+    }
+    const ask = () => {
+      settleUntil = performance.now() + 700
+      if (!raf) raf = requestAnimationFrame(read)
+    }
+    read()
+    window.addEventListener('scroll', ask, { passive: true })
+    window.addEventListener('resize', ask)
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', ask)
+      window.removeEventListener('resize', ask)
+    }
   }, [])
 
   useFrame((state, delta) => {
@@ -210,8 +241,7 @@ function CameraRig({ mix }) {
     const h = state.size.height
     const { far, settled } = preloaderPoses(w, h)
     const inHero = exp.phase === 'transitioning' || exp.phase === 'complete'
-    const heroRect = inHero ? document.querySelector('.hero-3d-slot')?.getBoundingClientRect?.() || null : null
-    const hero = heroPose(w, h, heroRect)
+    const hero = heroPose(w, h, inHero ? rectRef.current : null)
 
     const a = easeOut(mix.current.enter)
     const b = easeInOut(mix.current.hero)
@@ -289,11 +319,11 @@ function usePhaseTweens(mix, phase) {
       o.hero = 0
       // Act 2 cue: hold distant pose during the typographic opening beat
       // (0–0.65s), then glide smoothly into the centre showcase pose.
-      gsap.to(o, { enter: 1, delay: 0.6, duration: 1.55, ease: 'power3.out', overwrite: true })
+      tween(o, { enter: 1 }, { delay: 0.6, duration: 1.55, ease: easeOut3 })
     } else if (phase === 'transitioning') {
-      gsap.to(o, { enter: 1, hero: 1, duration: 1.15, ease: 'power3.inOut', overwrite: true })
+      tween(o, { enter: 1, hero: 1 }, { duration: 1.15, ease: easeInOut3 })
     } else if (phase === 'complete') {
-      gsap.to(o, { enter: 1, hero: 1, duration: 0.45, ease: 'power2.out', overwrite: true })
+      tween(o, { enter: 1, hero: 1 }, { duration: 0.45, ease: easeOut2 })
     }
   }, [phase, mix])
 }
@@ -318,6 +348,19 @@ export default function PrinterStage() {
   const [on, setOn] = useState(false)
   useEffect(() => {
     let revealTimer = 0
+    let raf = 0
+    let last = null
+    const evalOn = () => {
+      raf = 0
+      if (phase === 'fallback') return setOn(false)
+      if (phase === 'transitioning') return setOn(true)
+      const r = document.querySelector('.hero-3d-slot')?.getBoundingClientRect()
+      const next = r ? r.bottom > 90 && r.top < innerHeight : true
+      if (next !== last) {
+        last = next
+        setOn(next)
+      }
+    }
     const update = () => {
       if (phase === 'fallback') {
         setOn(false)
@@ -343,8 +386,7 @@ export default function PrinterStage() {
         setOn(true)
         return
       }
-      const r = document.querySelector('.hero-3d-slot')?.getBoundingClientRect()
-      setOn(r ? r.bottom > 90 && r.top < innerHeight : true)
+      if (!raf) raf = requestAnimationFrame(evalOn)
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -352,6 +394,7 @@ export default function PrinterStage() {
     const t = phase === 'complete' ? setTimeout(update, 400) : 0
     return () => {
       clearTimeout(revealTimer)
+      if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
       clearTimeout(t)

@@ -4,7 +4,8 @@ import { visibleMachines, findInkForModel } from '../data/registry'
 import { inr, waUrl } from '../lib/format'
 import { track } from '../lib/track'
 import { SITE, activeTagline, SERVICES, FAQS, TRUST_POINTS } from '../lib/site'
-import { gsap, motionOn } from '../lib/motion'
+import { motionOn } from '../lib/motion'
+import { DeferAfterPaint, DeferNear, slowConnection } from '../components/Defer'
 import { setHeroScroll, usePhase } from '../lib/experience'
 import { useTheme } from '../lib/theme'
 import HeroModel from '../components/HeroModel'
@@ -141,18 +142,23 @@ export default function Home() {
     return () => mq.removeEventListener('change', on)
   }, [])
 
-  // Hero scroll state (full travel on both desktop pinned hero & mobile hero)
-  const [scrollP, setScrollP] = useState(0)
+  // Hero scroll state (full travel on both desktop pinned hero & mobile hero).
+  // IMPORTANT: scroll must NOT call setState on every event — re-rendering the
+  // whole homepage (hero, finder, spin stage, FAQ, footer…) on each scroll tick
+  // is what made scrolling feel heavy on phones. The live 3D scenes read
+  // exp.heroScrollP directly in their own rAF loop, and the no-3D fallback
+  // sheet updates itself (HeroModel) — so scroll only writes a plain module
+  // value and React never re-renders.
+  const heroRef = useRef()
   useEffect(() => {
     const fn = () => {
-      const h = document.getElementById('hero')
+      const h = heroRef.current
       if (!h) return
       const isShort = h.offsetHeight <= innerHeight + 40
       const max = isShort
         ? Math.max(h.offsetHeight * 0.72, 260)
         : Math.max(h.offsetHeight - innerHeight, 1)
       const p = Math.min(Math.max(window.scrollY / max, 0), 1)
-      setScrollP(p)
       setHeroScroll(p)
     }
     fn()
@@ -170,20 +176,45 @@ export default function Home() {
   }
 
   // Hero parallax (desktop only — on mobile ≤860px the 3D model sits as an
-  // atmospheric hero background and copy stays cleanly anchored in front)
-  const heroRef = useRef()
+  // atmospheric hero background and copy stays cleanly anchored in front).
+  // Scroll-scrubbed translateY on the copy + stage, eased with a short lerp
+  // (replaces the GSAP ScrollTrigger tween — see lib/motion.js).
   useEffect(() => {
     if (!motionOn()) return
     if (matchMedia('(max-width: 860px)').matches) return
     const root = heroRef.current
-    const parallax = gsap.to(root.querySelectorAll('.hero .hero-copy, .hero .hero-3d'), {
-      yPercent: -14,
-      ease: 'none',
-      scrollTrigger: { trigger: root, start: 'top top', end: 'bottom 20%', scrub: 0.5 },
-    })
+    if (!root) return
+    const els = root.querySelectorAll('.hero .hero-copy, .hero .hero-3d')
+    let raf = 0
+    let cur = 0
+    let target = 0
+    const read = () => {
+      const h = root.offsetHeight || 1
+      const end = h - innerHeight * 0.2 // "bottom 20%"
+      const span = Math.max(end, 1)
+      target = Math.min(1, Math.max(0, window.scrollY / span))
+    }
+    const tick = () => {
+      cur += (target - cur) * 0.18
+      if (Math.abs(target - cur) < 0.001) cur = target
+      const y = (-14 * cur).toFixed(2)
+      els.forEach((el) => (el.style.transform = `translate3d(0, ${y}%, 0)`))
+      if (cur !== target) raf = requestAnimationFrame(tick)
+      else raf = 0
+    }
+    const onScroll = () => {
+      read()
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+    read()
+    tick()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     return () => {
-      parallax.scrollTrigger?.kill()
-      parallax.kill()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+      els.forEach((el) => (el.style.transform = ''))
     }
   }, [])
 
@@ -216,10 +247,15 @@ export default function Home() {
               WhatsApp — we confirm stock and the final price.
             </p>
 
-            {/* Mobile-only frameless 3D model (auto-rotate + scroll print cycle, no OrbitControls) */}
+            {/* Mobile-only frameless 3D model (auto-rotate + scroll print cycle, no OrbitControls).
+                The photo shows instantly; the WebGL scene is mounted only after
+                first paint (and never on a 2G/Save-Data connection), so the
+                hero is readable immediately on a phone. */}
             {isMobileHero && (
-              <Suspense
-                fallback={
+              <DeferAfterPaint
+                timeout={400}
+                delay={slowConnection() ? 0 : 120}
+                placeholder={
                   <div className="hero-mobile-3d" aria-hidden="true">
                     <img
                       src="/images/studio/cat-maxify.webp"
@@ -233,8 +269,24 @@ export default function Home() {
                   </div>
                 }
               >
-                <MobileHero3D scrollP={scrollP} />
-              </Suspense>
+                {slowConnection() ? (
+                  <div className="hero-mobile-3d" aria-hidden="true">
+                    <img
+                      src="/images/studio/cat-maxify.webp"
+                      alt=""
+                      className="hm3d-fallback is-shown"
+                      width={420}
+                      height={420}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                ) : (
+                  <Suspense fallback={null}>
+                    <MobileHero3D />
+                  </Suspense>
+                )}
+              </DeferAfterPaint>
             )}
 
             <div className="hero-actions">
@@ -261,7 +313,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-stage-col">
-            <HeroModel scrollP={scrollP} />
+            <HeroModel />
             <div className="hero-mobile-scrim" aria-hidden />
           </div>
         </div>
@@ -830,10 +882,29 @@ function InkSection({ onWa }) {
           </div>
         </Reveal>
 
-        {/* Real-time interactive 3D CMYK ink bottles */}
-        <Suspense fallback={<div className="ink-3d-stage" style={{ minHeight: 320 }} aria-hidden="true" />}>
-          <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
-        </Suspense>
+        {/* Real-time interactive 3D CMYK ink bottles — the chunk only loads
+            when the visitor gets near the section (it is far below the fold,
+            so pulling the 3D runtime at page load was pure waste). */}
+        <DeferNear
+          rootMargin="700px 0px"
+          placeholder={
+            <div className="ink-3d-stage" style={{ minHeight: 320 }} aria-hidden="true">
+              <div className="ink-3d-canvas-wrap">
+                <img
+                  src="/images/studio/cat-ink-bottles.webp"
+                  alt=""
+                  className="ink-3d-poster"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          }
+        >
+          <Suspense fallback={<div className="ink-3d-stage" style={{ minHeight: 320 }} aria-hidden="true" />}>
+            <InkBottles3D selectedKey={activeBottle} onSelect={pickBottle} />
+          </Suspense>
+        </DeferNear>
 
         {/* Live selected bottle detail & theme switcher bar */}
         <div className="ink-bottle-bar" role="status" aria-live="polite">

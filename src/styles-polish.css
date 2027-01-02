@@ -783,6 +783,14 @@
   width: 100%;
   height: 390px;
 }
+/* still shown while the 3D ink-bottle chunk is still loading (deferred mount) */
+.ink-3d-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.85;
+}
 .ink-3d-stage canvas {
   display: block;
 }
@@ -2203,7 +2211,7 @@ body,
   color: #facc15;
 }
 :root[data-mode='dark'] .header {
-  background: rgba(12, 13, 16, 0.84);
+  background: rgba(12, 13, 16, 0.975);
 }
 :root[data-mode='dark'] .mobile-nav {
   background: #101217;
